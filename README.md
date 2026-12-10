@@ -1370,6 +1370,12 @@ log, and Contest Score… gives you those totals in the form's order.
   lookup fills in the state and name, and the SKCC member list the
   number with its C, T or S, so often you only type the RST.
 - Put your own exchange in Exchange sent on the profile: "PA SAM 12345T".
+- Copied the SKCC number but not the call? Leave Callsign empty, type
+  the number in SKCC number, and move on: Solid Copy fills in the
+  member's call from SKCC's list, says it ("Callsign W 1 A B C, from
+  SKCC 12345"), and looks it up as if you'd typed it. This works on any
+  form with SKCC number, not only in SKCC's events. A number no member
+  has is said, and Callsign stays empty.
 - SKCC's events are for a straight key, bug or sideswiper, so their
   files have no CW messages for the keyer.
 - The SKS special station changes every month: edit **bonus station**

@@ -435,4 +435,52 @@ MainActor.assumeIsolated {
     check(RefreshPacer.choices.map(\.title) == ["Live", "Every 15 seconds", "Every 30 seconds", "Every 45 seconds", "Every minute"],
           "the choices: Live, 15, 30, 45 seconds, a minute")
     pacer.stop()
+
+    // An SKCC number typed with Callsign empty fills in the member's call
+    // (the author, 10 December 2026), and it's said with the rest; a number
+    // no member has is said; a call already there is left alone, and the
+    // number checked against it. Lookups off, so nothing goes online.
+    let defaults = UserDefaults.standard
+    let keptProfile = Settings.currentProfile
+    defaults.set(true, forKey: "skccLookup")
+    defaults.set(false, forKey: "lookupEnabled")
+    SKCCRoster.shared.use("""
+        SKCCNR|CALL|NAME|QTH|SPC|OLDCALL|SKCC|DXCODE|JOINDATE|CENTDATE|TRIBDATE|TX8DATE|SENDATE|DXENTITY
+        12345T|W1ABC|Ann|Hartford|CT||12345|291|01 Jan 2010|||||USA
+        """)
+    var skccProfile = keptProfile
+    skccProfile.formFields.append(FormFieldChoice(adif: "skcc", tabStop: true))
+    Settings.currentProfile = skccProfile
+    let skccForm = LogEntryViewController(logbook: logbook)
+    let skccWindow = NSWindow(contentViewController: skccForm)
+    skccWindow.layoutIfNeeded()
+    var heard: [String] = []
+    Speaker.onAnnounce = { heard.append($0) }
+    @MainActor func leaveSKCC(_ number: String) {
+        guard let field = skccForm.fieldsByName["skcc"] else { return check(false, "the form has SKCC number") }
+        field.stringValue = number
+        skccForm.controlTextDidEndEditing(Notification(name: NSControl.textDidEndEditingNotification, object: field))
+    }
+    leaveSKCC("12345")
+    check(skccForm.callsignField.stringValue == "W1ABC" && skccForm.fieldsByName["skcc"]?.stringValue == "12345",
+          "an SKCC number with Callsign empty fills in the member's call")
+    check(heard.contains { $0.hasPrefix("Callsign W 1 A B C, from SKCC 12345") }
+          && skccForm.clubsShown("W1ABC").hasPrefix("Callsign W1ABC, from SKCC 12345. "),
+          "and it's said, call and all, where the call came from: \(heard)")
+    skccForm.resetForm()
+    heard = []
+    leaveSKCC("99999")
+    check(skccForm.callsignField.stringValue.isEmpty && heard == ["No SKCC member has number 99999."],
+          "a number no member has is said, and Callsign stays empty: \(heard)")
+    skccForm.resetForm()
+    heard = []
+    skccForm.callsignField.stringValue = "K1XYZ"
+    leaveSKCC("12345")
+    check(skccForm.callsignField.stringValue == "K1XYZ" && heard.contains { $0.hasPrefix("SKCC 12345 is W 1 A B C") },
+          "with a call already there, it stays, and the number is checked against it: \(heard)")
+    Speaker.onAnnounce = nil
+    skccForm.resetForm()
+    Settings.currentProfile = keptProfile
+    defaults.removeObject(forKey: "skccLookup")
+    defaults.removeObject(forKey: "lookupEnabled")
 }

@@ -289,6 +289,11 @@ it's scheduled for.
     then whose number it is, with calls spelled out ("SKCC 12345 is
     W 1 A B C. W 1 A B D isn't in SKCC's list."). It's on the lookup
     line too. Focus doesn't move, and the contact can still be logged.
+    An SKCC number typed with Callsign empty fills in the member's
+    call, said first, spelled out, at every speech level ("Callsign W 1
+    A B C, from SKCC 12345"), and focus doesn't move; a number no member
+    has is said with the warning sound. *Done (fillCallFromSKCC,
+    LogEntryViewController+Keys.swift).*
     Club numbers filled in are said with the lookup, at the lookup's
     speech level, with SKCC's award letters in words ("SKCC 12345
     Tribune"). *Done (SKCCRoster.swift, ClubNumbers.swift,
