@@ -421,6 +421,13 @@ clears it). Miles follow `Locale.measurementSystem`.
 
 ## Club numbers
 
+The other way round: leaving SKCC number with Callsign still empty calls
+`fillCallFromSKCC` (also in +Keys.swift), which puts the member's call
+from `SKCCRoster.call(forNumber:)` into Callsign, remembers it in
+`callFromSKCC`, and runs `callsignDone` as if you'd typed it. The
+lookup's speech then leads with "Callsign …, from SKCC …"
+(`skccFillText`).
+
 Leaving Callsign also calls `fillClubNumbers`
 (LogEntryViewController+Keys.swift), which asks `ClubNumbers.numbers` for the
 call's SKCC, FISTS, LICW, CWops and your-own-club numbers

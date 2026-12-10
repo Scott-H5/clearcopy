@@ -64,7 +64,7 @@ extension LogEntryViewController: NSTextFieldDelegate, NSSearchFieldDelegate {
     // Called when you leave a field. Leaving Callsign starts its lookup.
     func controlTextDidEndEditing(_ notification: Notification) {
         if let field = notification.object as? NSTextField, isParkField(field) { return parkSearch.left(field) }
-        if let field = notification.object as? NSTextField, field === fieldsByName["skcc"] { return checkSKCC() }
+        if let field = notification.object as? NSTextField, field === fieldsByName["skcc"] { return skccLeft() }
         guard (notification.object as? NSTextField) === callsignField else { return }
         callsignDone()
     }
@@ -72,6 +72,8 @@ extension LogEntryViewController: NSTextFieldDelegate, NSSearchFieldDelegate {
     // A call is in Callsign: look it up, and check for a dupe.
     func callsignDone() {
         let call = Callsign.normalized(callsignField.stringValue)
+        // A call filled in from SKCC that's since been changed isn't SKCC's.
+        if callFromSKCC?.call != call { callFromSKCC = nil }
         // Correcting a contact without changing its call: nothing to look
         // up, and it would only find itself as a dupe.
         if let id = correctingID, let index = logbook.index(of: id), logbook.contacts[index].call == call { return }
@@ -95,7 +97,9 @@ extension LogEntryViewController: NSTextFieldDelegate, NSSearchFieldDelegate {
         if !Settings.lookupEnabled, dupeWarning == nil, Callsign.looksValid(call) {
             let entity = entityWords(for: call, lookupPlace: "")
             let clubs = clubsSpoken(call)
-            let spoken = [entity.spoken, clubs].filter { !$0.isEmpty }.joined(separator: ". ")
+            // A call filled in from SKCC comes first: it's the news.
+            let parts = callFromSKCC?.call == call ? [clubs, entity.spoken] : [entity.spoken, clubs]
+            let spoken = parts.filter { !$0.isEmpty }.joined(separator: ". ")
             if !spoken.isEmpty {
                 setLookupLine("\(call): \(entity.shown)\(clubsShown(call))")
                 sayLookupSpeech(full: spoken + ".", brief: spoken, cue: .found, needed: entityText(for: call)?.needed != nil)
@@ -207,6 +211,44 @@ extension LogEntryViewController: NSTextFieldDelegate, NSSearchFieldDelegate {
         let parts = filled.values.sorted { (order.firstIndex(of: $0.key) ?? 99) < (order.firstIndex(of: $1.key) ?? 99) }
             .map { adif, value in "\(LogField.all.first { $0.adif == adif }?.label ?? adif) \(value)" }
         return parts.isEmpty ? "" : "Filled in: " + parts.joined(separator: ", ")
+    }
+
+    // Leaving SKCC number. With Callsign empty, the number fills it in;
+    // otherwise the number is checked against the call (checkSKCC).
+    private func skccLeft() {
+        if fillCallFromSKCC() { return }
+        checkSKCC()
+    }
+
+    // An SKCC number typed with Callsign still empty: the member's call
+    // goes into Callsign, and everything leaving Callsign does follows
+    // (lookup, dupe check, the contact's start, club numbers), said with
+    // the lookup as "Callsign W 1 A B C, from SKCC 12345" (clubsSpoken). In an SKCC
+    // event the number is often copied surely when the call isn't (the
+    // author, 10 December 2026). Focus stays where you put it. A number no
+    // member has is said, with the warning sound. Returns false when
+    // there's nothing for it to do (a call is already in Callsign, no
+    // number, or SKCC's list isn't on or loaded), so the number is checked
+    // as before.
+    @discardableResult
+    func fillCallFromSKCC() -> Bool {
+        guard let field = fieldsByName["skcc"], correctingID == nil,
+              callsignField.stringValue.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        let typed = field.stringValue.trimmingCharacters(in: .whitespaces).uppercased()
+        if typed != field.stringValue { field.stringValue = typed }
+        guard !typed.isEmpty, SKCCRoster.shared.isReady else { return false }
+        guard let digits = SKCCRoster.digits(typed), let call = SKCCRoster.shared.call(forNumber: typed) else {
+            Speaker.Cue.warning.play()
+            let text = SKCCRoster.digits(typed).map { "No SKCC member has number \($0)." }
+                ?? "SKCC number \(typed) isn't a number."
+            setLookupLine(text)
+            Speaker.announce(text)
+            return true
+        }
+        callsignField.stringValue = call
+        callFromSKCC = (call, digits)
+        callsignDone()
+        return true
     }
 
     // Leaving SKCC number (or Callsign, with one typed): is it this

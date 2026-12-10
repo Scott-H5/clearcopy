@@ -166,6 +166,10 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
     // In a contest log, the exchange filled in for the call in Callsign
     // (fillExchange), so it can come out again if the call changes.
     var filledExchange: (call: String, values: [String: String])?
+    // A call filled in from the SKCC number typed with Callsign empty
+    // (fillCallFromSKCC), and that number, so the lookup can say where the
+    // call came from. Cleared when the call changes.
+    var callFromSKCC: (call: String, number: String)?
     // "Dupe: W1AW worked …" for the call in the form, shown and (call
     // spelled out) spoken, said first with its lookup (accessibility
     // contract, rule 12), or nil.
@@ -634,6 +638,7 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
         startedAt = nil
         clubNumbers = nil
         filledExchange = nil
+        callFromSKCC = nil
         serialSent = nil
         noBandWarnedFor = nil
         dupeWarning = nil

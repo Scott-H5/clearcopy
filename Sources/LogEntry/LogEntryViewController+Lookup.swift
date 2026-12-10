@@ -86,8 +86,11 @@ extension LogEntryViewController {
                 .filter { !$0.isEmpty }.joined(separator: ", ")
             // Needed is news: said at the brief level too.
             let neededBrief = entityText(for: formCall)?.needed.map { ", needed: \($0)" } ?? ""
-            sayLookup(key, full: "\(speech). \(worked).",
-                      brief: (result.firstName.isEmpty ? spokenCall : result.firstName) + neededBrief, cue: .found)
+            // A call filled in from SKCC is said even at the brief level:
+            // you didn't type it.
+            let briefWho = callFromSKCC?.call == formCall || result.firstName.isEmpty
+                ? spokenCall + (result.firstName.isEmpty ? "" : ", " + result.firstName) : result.firstName
+            sayLookup(key, full: "\(speech). \(worked).", brief: briefWho + neededBrief, cue: .found)
         case .notFound:
             let worked = workedBeforeText(for: formCall)
             let entity = entityWords(for: formCall, lookupPlace: "")
@@ -136,13 +139,13 @@ extension LogEntryViewController {
     // The call's club numbers for the lookup line ("SKCC 12345T. ") and
     // speech ("SKCC 12345 Tribune"), or empty.
     // A park the call is spotted at comes after them (fillParkFromSpots).
-    // Club numbers, the park, and a contest exchange filled in, for the
-    // lookup line and speech.
+    // Where the call came from (an SKCC number), club numbers, the park,
+    // and a contest exchange filled in, for the lookup line and speech.
     func clubsShown(_ call: String) -> String {
         let park = spottedParkText(call).shown
         // Each part ends ". ", as the park's does.
         let exchange = exchangeText(call)
-        let filled = exchange.isEmpty ? "" : exchange + ". "
+        let filled = (skccFillText(call, spoken: false).map { $0 + ". " } ?? "") + (exchange.isEmpty ? "" : exchange + ". ")
         guard let clubs = clubNumbers, clubs.call == call, !clubs.values.isEmpty else { return filled + park }
         return ClubNumbers.shown(clubs.values) + ". " + filled + park
     }
@@ -150,10 +153,19 @@ extension LogEntryViewController {
     func clubsSpoken(_ call: String) -> String {
         let park = spottedParkText(call).spoken
         let exchange = exchangeText(call)
+        let fromSKCC = skccFillText(call, spoken: true) ?? ""
         guard let clubs = clubNumbers, clubs.call == call else {
-            return [exchange, park].filter { !$0.isEmpty }.joined(separator: ", ")
+            return [fromSKCC, exchange, park].filter { !$0.isEmpty }.joined(separator: ", ")
         }
-        return [ClubNumbers.spoken(clubs.values), exchange, park].filter { !$0.isEmpty }.joined(separator: ", ")
+        return [fromSKCC, ClubNumbers.spoken(clubs.values), exchange, park].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    // "Callsign W1ABC, from SKCC 12345" (the call spelled out for speech),
+    // when the call was filled in from the number (fillCallFromSKCC), or
+    // nil. The call is said because you didn't type it.
+    func skccFillText(_ call: String, spoken: Bool) -> String? {
+        guard let filled = callFromSKCC, filled.call == call else { return nil }
+        return "Callsign \(spoken ? Callsign.spoken(call) : call), from SKCC \(filled.number)"
     }
 
     // Says a lookup at the level chosen for lookups, or in full if
