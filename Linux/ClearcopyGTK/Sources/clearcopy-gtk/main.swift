@@ -51,6 +51,46 @@ func setEntryText(_ entry: UnsafeMutablePointer<GtkWidget>, _ text: String) {
 let logFolder = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".local/share/clearcopy")
 let logFile = logFolder.appendingPathComponent("log.sqlite")
 
+// Until the rename the preview kept its log in ~/.local/share/solid-copy.
+// That folder moves once, the same way as on the Mac: a backup copy is made
+// first, the folder is moved, the log is checked to be in place, then the
+// backup is removed. If anything fails, the original stays and the window's
+// status line says so.
+var renameNotice: String?
+
+func moveOldLogFolder() {
+    let fileManager = FileManager.default
+    let shareFolder = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".local/share")
+    let old = shareFolder.appendingPathComponent("solid-copy", isDirectory: true)
+    let backup = shareFolder.appendingPathComponent("solid-copy-backup", isDirectory: true)
+    guard fileManager.fileExists(atPath: old.path), !fileManager.fileExists(atPath: logFolder.path) else { return }
+    // A backup left by an earlier try that didn't finish; the original is still in place.
+    try? fileManager.removeItem(at: backup)
+    do {
+        try fileManager.copyItem(at: old, to: backup)
+    } catch {
+        try? fileManager.removeItem(at: backup)
+        renameNotice = "Clearcopy used to be called Solid Copy. Its log folder couldn't be copied, so nothing was moved. Your log is still in ~/.local/share/solid-copy."
+        print("Couldn't back up the Solid Copy log folder: \(error.localizedDescription)")
+        return
+    }
+    do {
+        try fileManager.moveItem(at: old, to: logFolder)
+    } catch {
+        renameNotice = "Clearcopy used to be called Solid Copy. Its log folder couldn't be moved. Your log is still in ~/.local/share/solid-copy, and a copy is in ~/.local/share/solid-copy-backup."
+        print("Couldn't move the Solid Copy log folder: \(error.localizedDescription)")
+        return
+    }
+    // The backup is removed only once the log is seen in its new place.
+    guard fileManager.fileExists(atPath: logFile.path) else {
+        renameNotice = "Clearcopy used to be called Solid Copy. The folder was moved, but the log wasn't found in ~/.local/share/clearcopy, so a backup is kept in ~/.local/share/solid-copy-backup."
+        print("The log was missing after the move")
+        return
+    }
+    try? fileManager.removeItem(at: backup)
+    renameNotice = "Clearcopy used to be called Solid Copy. Your log moved to ~/.local/share/clearcopy. A backup was made first and removed once the move was complete."
+}
+
 // Times are typed and shown in UTC, as ADIF requires: 2026-12-01 14:30.
 let utcFormat: DateFormatter = {
     let formatter = DateFormatter()
@@ -129,6 +169,9 @@ Application.run(id: "org.solidcopy.app", activationHandler: { app in
     let application = app.ptr.assumingMemoryBound(to: GtkApplication.self)
     applicationWidget = UnsafeMutableRawPointer(application)
 
+    // Move the log from the old name first, then open it (see moveOldLogFolder).
+    moveOldLogFolder()
+
     // Open the log, creating its folder the first time.
     do {
         try FileManager.default.createDirectory(at: logFolder, withIntermediateDirectories: true)
@@ -175,7 +218,7 @@ Application.run(id: "org.solidcopy.app", activationHandler: { app in
         nil, nil, GConnectFlags(rawValue: 0))
 
     // The status line says whether the last Log press worked.
-    statusLabel = gtk_label_new("Ready.")!
+    statusLabel = gtk_label_new(renameNotice ?? "Ready.")!
     gtk_grid_attach(gridTyped, statusLabel!, 0, 9, 2, 1)
 
     gtk_window_set_child(window, grid)
