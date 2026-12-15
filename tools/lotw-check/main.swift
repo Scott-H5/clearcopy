@@ -103,7 +103,7 @@ CALL: VE6BBP
 QSO_DATE: 20251213
 TIME_ON: 152627
 Attempting to upload 149 QSOs
-~/.tqsl/Solid Copy to LoTW.tq8: Log uploaded successfully with result:
+~/.tqsl/Clearcopy to LoTW.tq8: Log uploaded successfully with result:
 File queued for processing
 Final Status: Success(0)
 """

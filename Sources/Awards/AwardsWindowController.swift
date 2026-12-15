@@ -485,7 +485,7 @@ final class AwardsWindowController: NSWindowController, NSWindowDelegate, NSTabl
         }
         if award == .dxcc, Countries.shared.all.isEmpty {
             text += " The country list (cty.dat) isn't here yet, so DXCC can't be counted. It's fetched from "
-                + "country-files.com when Solid Copy is online."
+                + "country-files.com when Clearcopy is online."
         }
         status.stringValue = text
     }

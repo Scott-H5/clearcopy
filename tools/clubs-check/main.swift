@@ -16,7 +16,7 @@ import AppKit
 
 func check(_ ok: Bool, _ what: String) { print(ok ? "PASS" : "FAIL", what); if !ok { exit(1) } }
 
-// Settings of the check's own (it isn't Solid Copy, so not yours).
+// Settings of the check's own (it isn't Clearcopy, so not yours).
 UserDefaults.standard.set(true, forKey: "skccLookup")
 UserDefaults.standard.removeObject(forKey: "clubNames")
 
@@ -136,7 +136,7 @@ MainActor.assumeIsolated {
     // Member lists from files (ClubLists.swift): the CSV is read as call and number,
 // a header and blank lines are skipped, quotes and extra columns ignored,
 // and a portable call matches its main part. (Saving a list writes into
-// Solid Copy's Application Support folder, so only the reading is checked here.)
+// Clearcopy's Application Support folder, so only the reading is checked here.)
 let listed = ClubLists.parse("""
 call,number
 "w1aw",12345
@@ -150,7 +150,7 @@ check(listed["K1ABC"] == "678", "club list: quotes, spaces and extra columns are
 check(listed.count == 2 && listed["CALL"] == nil, "club list: the header and junk lines are skipped")
 check(ClubLists.parse("nothing here").isEmpty, "club list: text with no members gives none")
 
-// A club field named for a club Solid Copy has built in is refused.
+// A club field named for a club Clearcopy has built in is refused.
 check(ClubNames.builtInField(for: "LICW #696") == "LICW number" && ClubNames.builtInField(for: "FISTS #5030") == "FISTS number"
       && ClubNames.builtInField(for: "cwops") == "CWops number" && ClubNames.builtInField(for: "SKCC") == "SKCC number",
       "built-in clubs are recognised, numbers and case aside")

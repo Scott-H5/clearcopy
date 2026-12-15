@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prints what VoiceOver can see in Solid Copy right now (or in another app:
+# Prints what VoiceOver can see in Clearcopy right now (or in another app:
 # pass its bundle ID). Open the thing you want to inspect first, such as a
 # shortcut menu, then run this. Read-only.
 #

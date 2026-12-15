@@ -2,7 +2,7 @@
 //
 // Talks to rotctld, hamlib's rotor-control program, over a network
 // connection (usually this Mac, 127.0.0.1, port 4533). You run rotctld
-// for your rotor's model and port, as with rigctld for a radio; Solid Copy
+// for your rotor's model and port, as with rigctld for a radio; Clearcopy
 // has no rotor drivers of its own.
 //
 // The commands used, in the extended form (HamlibSocket.swift), as

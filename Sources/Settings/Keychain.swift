@@ -2,10 +2,10 @@
 //
 // Keeps passwords in the secret store of the system: the Mac's Keychain
 // (macOS's encrypted store for passwords) or, on Linux, the GNOME keyring
-// through libsecret's `secret-tool`. The QRZ.com password ("Solid Copy:
-// QRZ.com"), the LoTW website password ("Solid Copy: LoTW"), the QRZ
-// Logbook API key ("Solid Copy: QRZ Logbook"), the Club Log token ("Solid
-// Copy: Club Log") and the eQSL password ("Solid Copy: eQSL"). They're
+// through libsecret's `secret-tool`. The QRZ.com password ("Clearcopy:
+// QRZ.com"), the LoTW website password ("Clearcopy: LoTW"), the QRZ
+// Logbook API key ("Clearcopy: QRZ Logbook"), the Club Log token ("Solid
+// Copy: Club Log") and the eQSL password ("Clearcopy: eQSL"). They're
 // never written to a settings file or log. On the Mac you can see or
 // delete them in the Keychain Access app, by those names.
 //
@@ -19,15 +19,15 @@ import Security
 
 enum Keychain {
     // The names passwords are filed under in the Keychain.
-    static let service = "Solid Copy: QRZ.com"
-    static let lotwService = "Solid Copy: LoTW"
+    static let service = "Clearcopy: QRZ.com"
+    static let lotwService = "Clearcopy: LoTW"
     // The QRZ Logbook key has no username, so it's filed under this one.
-    static let qrzLogbookService = "Solid Copy: QRZ Logbook"
+    static let qrzLogbookService = "Clearcopy: QRZ Logbook"
     static let qrzLogbookAccount = "API key"
     // Club Log's token has no username either.
-    static let clubLogService = "Solid Copy: Club Log"
+    static let clubLogService = "Clearcopy: Club Log"
     static let tokenAccount = "token"
-    static let eqslService = "Solid Copy: eQSL"
+    static let eqslService = "Clearcopy: eQSL"
 
     // The password saved for this username, or nil if there isn't one.
     // Off only in checks that build Settings (tools/screen-size-check):
@@ -37,7 +37,15 @@ enum Keychain {
 
     static func password(for account: String, service: String = service) -> String? {
         guard readsAllowed, !account.isEmpty else { return nil }
-        return storedPassword(account: account, service: service)
+        if let password = storedPassword(account: account, service: service) { return password }
+        // Saved before the rename, under "Solid Copy: …": move it to the new name.
+        let oldService = service.replacingOccurrences(of: "Clearcopy: ", with: "Solid Copy: ")
+        guard oldService != service, let password = storedPassword(account: account, service: oldService) else {
+            return nil
+        }
+        try? setPassword(password, for: account, service: service)
+        deletePassword(for: account, service: oldService)
+        return password
     }
 
     // Saves (or replaces) the password for this username. An empty password
@@ -105,7 +113,7 @@ extension Keychain {
 // could see it in the process list.
 extension Keychain {
     private static let tool = "/usr/bin/secret-tool"
-    private static let installHint = "Solid Copy needs secret-tool to keep passwords: install the libsecret-tools package."
+    private static let installHint = "Clearcopy needs secret-tool to keep passwords: install the libsecret-tools package."
 
     fileprivate static func storedPassword(account: String, service: String) -> String? {
         guard let run = SecretTool.run(["lookup", "service", service, "account", account]),
@@ -140,7 +148,7 @@ extension Keychain {
             do { try process.run() } catch { return nil }
             // Without a desktop keyring, secret-tool can wait for an unlock
             // prompt that never comes. Stop it after 20 seconds rather than
-            // freezing Solid Copy.
+            // freezing Clearcopy.
             DispatchQueue.global().asyncAfter(deadline: .now() + 20) {
                 if process.isRunning { process.terminate() }
             }

@@ -29,11 +29,11 @@
 //       defaults 127.0.0.1 and 4532 (rigctld's usual port).
 //     - Status: what the radio is doing now, kept up to date.
 //   - Share the radio with other programs: WSJT-X and others that
-//     speak Hamlib NET rigctl use the radio through Solid Copy, as "Hamlib NET rigctl" at 127.0.0.1
+//     speak Hamlib NET rigctl use the radio through Clearcopy, as "Hamlib NET rigctl" at 127.0.0.1
 //     port 4532 (RigctlServer.swift), while the built-in driver is in use.
 //     Its note says how to set those programs up.
 //
-// Every change is saved at once, and Solid Copy reconnects with it.
+// Every change is saved at once, and Clearcopy reconnects with it.
 
 import AppKit
 
@@ -128,7 +128,7 @@ final class RadioViewController: NSViewController, NSTextFieldDelegate, NSMenuDe
 
         let note = NSTextField(wrappingLabelWithString:
             "Frequency, band, mode and power come from the radio in use, for any of those you don't type "
-            + "yourself. Solid Copy keeps trying to reach it for as long as it's open, so the radio can be "
+            + "yourself. Clearcopy keeps trying to reach it for as long as it's open, so the radio can be "
             + "switched on before or after it.")
         note.preferredMaxLayoutWidth = 520
 
@@ -138,7 +138,7 @@ final class RadioViewController: NSViewController, NSTextFieldDelegate, NSMenuDe
         // rule 40), linked to the checkbox (VO-Command-J).
         let shareNote = NSTextField(wrappingLabelWithString:
             "With this on, programs that can use Hamlib NET rigctl, such as WSJT-X, can use the "
-            + "radio through Solid Copy while you log, with no rigctld to run. In the other program, choose "
+            + "radio through Clearcopy while you log, with no rigctld to run. In the other program, choose "
             + "the radio Hamlib NET rigctl, network "
             + "server 127.0.0.1, port 4532. They can tune the radio and change its mode. It works with the "
             + "built-in driver; with Hamlib NET rigctl, your own rigctld shares the radio instead.")
@@ -151,9 +151,9 @@ final class RadioViewController: NSViewController, NSTextFieldDelegate, NSMenuDe
         transmitBox.target = self
         transmitBox.action = #selector(toggleTransmit(_:))
         let transmitNote = NSTextField(wrappingLabelWithString:
-            "With this on too, those programs can key the radio through Solid Copy (on the TS-590, from "
-            + "its data input: the USB audio they play). Solid Copy puts the radio back to receive if the "
-            + "program goes, if sharing is turned off or the radio changed, when Solid Copy quits, and "
+            "With this on too, those programs can key the radio through Clearcopy (on the TS-590, from "
+            + "its data input: the USB audio they play). Clearcopy puts the radio back to receive if the "
+            + "program goes, if sharing is turned off or the radio changed, when Clearcopy quits, and "
             + "after 5 minutes of one transmission. A program's first transmission is said. Set the "
             + "program's PTT to CAT. Try it into a dummy load first.")
         transmitNote.preferredMaxLayoutWidth = 520
@@ -449,7 +449,7 @@ final class RadioViewController: NSViewController, NSTextFieldDelegate, NSMenuDe
         unfinished = (radio.id, previous)
         refresh()
         view.window?.makeFirstResponder(makerMenu)
-        Speaker.announce("New radio. Choose its manufacturer and port. Solid Copy finds the model when it connects. "
+        Speaker.announce("New radio. Choose its manufacturer and port. Clearcopy finds the model when it connects. "
             + "Escape cancels it and stays here.")
     }
 

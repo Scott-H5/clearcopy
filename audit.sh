@@ -1,10 +1,10 @@
 #!/bin/bash
-# Runs Apple's automatic accessibility audit on each of Solid Copy's screens
+# Runs Apple's automatic accessibility audit on each of Clearcopy's screens
 # and prints what it finds (see UITests/AccessibilityAuditTests.swift).
 #
 #   bash audit.sh
 #
-# Solid Copy opens and moves through its screens by itself, taking over
+# Clearcopy opens and moves through its screens by itself, taking over
 # the screen while it runs: 53 minutes on 2026-11-24, then 40 once the
 # test read each flagged element once per screen. It now remembers each
 # element across screens too (not yet timed). The first time, macOS asks
@@ -20,7 +20,7 @@ cd "$(dirname "$0")"
 TEAM="$(tr -d '[:space:]' < team.txt 2>/dev/null || true)"
 [ -n "$TEAM" ] || { echo "Put your Apple Developer team ID in team.txt first." >&2; exit 1; }
 
-# Solid Copy open already (the copy in /Applications) would run beside
+# Clearcopy open already (the copy in /Applications) would run beside
 # the audit's own copy, and both would open the same radio's port. So it's
 # quit first; reopen it afterwards.
 osascript -e 'tell application id "io.github.scott-h5.solidcopy" to quit' 2>/dev/null || true
@@ -31,7 +31,7 @@ LOG="build/audit.log"
 
 # The run "fails" when the audit finds problems, so its exit status is
 # ignored; the summary below says what happened.
-xcodebuild -project SolidCopy.xcodeproj -scheme SolidCopy \
+xcodebuild -project Clearcopy.xcodeproj -scheme Clearcopy \
   -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/tests \
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" test > "$LOG" 2>&1 || true
 

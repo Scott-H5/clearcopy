@@ -4,9 +4,9 @@
 // make with File > New Log… or New Test Log…, for a special event, a
 // contest kept apart from rag chews, or trying things out.
 //
-// Where each one lives, inside Solid Copy's Application Support folder:
-//   the main log:  Solid Copy/Logbook.sqlite       (where it always was)
-//   other logs:    Solid Copy/Logs/<id>/Logbook.sqlite
+// Where each one lives, inside Clearcopy's Application Support folder:
+//   the main log:  Clearcopy/Logbook.sqlite       (where it always was)
+//   other logs:    Clearcopy/Logs/<id>/Logbook.sqlite
 // Each log's backups and scanned cards sit beside its file (Backups,
 // QSL Cards), so every log has its own. The main log isn't moved: its
 // file, backups and cards stay exactly where they were before there was
@@ -130,17 +130,36 @@ enum LogList {
         if current.id == log.id { use(.main) }
     }
 
-    // Where a log's file is, given Solid Copy's Application Support folder.
+    // Where a log's file is, given Clearcopy's Application Support folder.
     static func fileURL(for log: LogInfo, in base: URL) -> URL {
         let folder = log.isMain ? base : base.appendingPathComponent("Logs", isDirectory: true)
             .appendingPathComponent(log.id.uuidString, isDirectory: true)
         return folder.appendingPathComponent("Logbook.sqlite")
     }
 
-    // Solid Copy's own folder: Application Support/Solid Copy.
+    // Until 1.6.5 the app was called Solid Copy, and kept everything in
+    // Application Support/Solid Copy. Called once at launch, before anything
+    // else looks in that folder, this moves it to the new name, so the logs,
+    // QSL cards and lists come along. If the new folder already exists, or
+    // the move fails, the old folder is left alone.
+    static func moveOldFolderIfNeeded() {
+        let fileManager = FileManager.default
+        guard let support = try? fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                 appropriateFor: nil, create: false) else { return }
+        let old = support.appendingPathComponent("Solid Copy", isDirectory: true)
+        let new = support.appendingPathComponent("Clearcopy", isDirectory: true)
+        guard fileManager.fileExists(atPath: old.path), !fileManager.fileExists(atPath: new.path) else { return }
+        do {
+            try fileManager.moveItem(at: old, to: new)
+        } catch {
+            NSLog("Clearcopy couldn't move its folder from Solid Copy: %@", error.localizedDescription)
+        }
+    }
+
+    // Clearcopy's own folder: Application Support/Clearcopy.
     static func baseFolder() throws -> URL {
         try FileManager.default
             .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            .appendingPathComponent("Solid Copy", isDirectory: true)
+            .appendingPathComponent("Clearcopy", isDirectory: true)
     }
 }

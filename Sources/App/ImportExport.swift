@@ -74,7 +74,7 @@ extension AppDelegate {
                 + Self.shortList(result.repeated, separator: "; ") + ".")
         }
         if !result.leftOut.isEmpty {
-            details.append("These fields aren't in Solid Copy yet, so they weren't imported: "
+            details.append("These fields aren't in Clearcopy yet, so they weren't imported: "
                 + Self.shortList(result.leftOut, separator: ", ") + ".")
         }
         details.append("The file you imported wasn't changed. Edit > Undo takes this import back out.")
@@ -219,7 +219,7 @@ final class ExportOptions: NSObject {
         if let type = UTType(filenameExtension: format.fileExtension) {
             panel.allowedContentTypes = [type]
         }
-        // "Solid Copy log 2026-11-14.adi"
-        panel.nameFieldStringValue = "Solid Copy log \(QSO.fileDate.string(from: Date())).\(format.fileExtension)"
+        // "Clearcopy log 2026-11-14.adi"
+        panel.nameFieldStringValue = "Clearcopy log \(QSO.fileDate.string(from: Date())).\(format.fileExtension)"
     }
 }

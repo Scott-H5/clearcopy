@@ -10,10 +10,10 @@
 // (WSJTXAlerts.swift). Only this Mac can send to it.
 //
 // Only one program can listen at port 2237. If another has it (a
-// program that shows WSJT-X's decodes on a map, say), Solid Copy says so,
+// program that shows WSJT-X's decodes on a map, say), Clearcopy says so,
 // and WSJT-X can be set to send to both through its multicast setting.
 //
-// Each WSJT-X sending to it is kept (by its address), so Solid Copy can
+// Each WSJT-X sending to it is kept (by its address), so Clearcopy can
 // answer through it: Reply (call a station) and Halt Tx (stop
 // transmitting) go back the way its messages came.
 
@@ -23,7 +23,7 @@ import Network
 @MainActor
 final class WSJTXListener {
     static let shared = WSJTXListener()
-    static let didChange = Notification.Name("SolidCopyWSJTXDidChange")
+    static let didChange = Notification.Name("ClearcopyWSJTXDidChange")
     nonisolated static let standardPort: UInt16 = 2237
 
     // How many decodes are kept, and for how long. FT8 is about 20 a
@@ -49,7 +49,7 @@ final class WSJTXListener {
     // Where each WSJT-X last sent from (its address and port). Kept when
     // listening stops, so a WSJT-X sending from somewhere new is known to
     // be a new run of it (quit and opened again), whose Band Activity
-    // starts empty: Solid Copy's older decodes are cleared then, since
+    // starts empty: Clearcopy's older decodes are cleared then, since
     // WSJT-X can't answer a station it no longer has.
     private var lastEndpoint: [String: String] = [:]
 
@@ -65,7 +65,7 @@ final class WSJTXListener {
         parameters.allowLocalEndpointReuse = true
         let listener: NWListener
         do { listener = try NWListener(using: parameters) } catch {
-            problem = "Solid Copy couldn't listen for WSJT-X: \(error.localizedDescription)"
+            problem = "Clearcopy couldn't listen for WSJT-X: \(error.localizedDescription)"
             return changed()
         }
         listener.newConnectionHandler = { [weak self] connection in
@@ -76,9 +76,9 @@ final class WSJTXListener {
                 guard let self, case .failed(let error) = state else { return }
                 self.stop()
                 self.problem = error.errorCode == Int(EADDRINUSE)
-                    ? "Another program has port \(port), so Solid Copy can't hear WSJT-X. Quit it, or have WSJT-X "
+                    ? "Another program has port \(port), so Clearcopy can't hear WSJT-X. Quit it, or have WSJT-X "
                         + "send to a multicast address both can hear."
-                    : "Solid Copy stopped listening for WSJT-X: \(error.localizedDescription)"
+                    : "Clearcopy stopped listening for WSJT-X: \(error.localizedDescription)"
                 self.changed()
             }
         }
@@ -177,7 +177,7 @@ final class WSJTXListener {
     }
 
     // Asks WSJT-X to call the station that sent `decode` (Reply), then
-    // watches its Status for that call as its DX call, so Solid Copy can
+    // watches its Status for that call as its DX call, so Clearcopy can
     // say whether WSJT-X took it. `done` gets: "sent" (WSJT-X is calling
     // it), "ignored" (no sign within `wait` seconds: most likely Accept
     // UDP requests is off), or "unheard" (no WSJT-X to send to).

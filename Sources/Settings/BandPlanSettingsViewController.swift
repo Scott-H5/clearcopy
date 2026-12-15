@@ -32,7 +32,7 @@ final class BandPlanSettingsViewController: NSViewController {
         heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize + 1)
         let note = NSTextField(wrappingLabelWithString:
             "Your license class and the band plan say which frequencies and modes are yours. Window > Band "
-            + "Plan (Command-6) shows the plan, and with the warning on, Solid Copy says so when the radio "
+            + "Plan (Command-6) shows the plan, and with the warning on, Clearcopy says so when the radio "
             + "settles outside your privileges or in a mode your class can't use there. The United States "
             + "plan comes from the FCC's rules (Part 97, as amended January 2026). A plan is a text file in "
             + "the Band Plans folder, so another country's can be added: Show Band Plan Files, and the "

@@ -1,7 +1,7 @@
 // BackupFolder.swift
 //
 // The second folder backups are copied to (Settings > Backups), kept as a
-// security-scoped bookmark because the App Sandbox only lets Solid Copy
+// security-scoped bookmark because the App Sandbox only lets Clearcopy
 // write to a folder you chose, and the copying (BackupCopy.swift) run off
 // the main thread. When copies are made is in Sources/App/Backups.swift.
 // Here, not in Sources/App, so the check tools that build Settings can

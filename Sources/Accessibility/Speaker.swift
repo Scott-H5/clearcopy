@@ -132,7 +132,7 @@ extension Speaker {
     }
 
     // Quiet Mode: everything adjustable down to its sound, until turned
-    // off. Not kept between launches, so Solid Copy never opens quiet.
+    // off. Not kept between launches, so Clearcopy never opens quiet.
     static var quiet = false
 
     // The level in use for a kind: Quiet Mode, or your setting.

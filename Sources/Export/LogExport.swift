@@ -71,7 +71,7 @@ enum LogExport {
     // MARK: - ADIF
 
     static func adif(_ contacts: [QSO], includeNotes: Bool) -> Data {
-        var text = "Exported from Solid Copy\n"
+        var text = "Exported from Clearcopy\n"
         text += header().map { tag($0.name, $0.value) }.joined() + "<EOH>\n\n"
         let fields = fields(includeNotes: includeNotes)
         for qso in contacts { text += record(qso, fields: fields) + "\n" }
@@ -81,7 +81,7 @@ enum LogExport {
     // The header fields ADIF and ADX both start with.
     private static func header() -> [(name: String, value: String)] {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        return [("ADIF_VER", "3.1.5"), ("PROGRAMID", "Solid Copy"), ("PROGRAMVERSION", version),
+        return [("ADIF_VER", "3.1.5"), ("PROGRAMID", "Clearcopy"), ("PROGRAMVERSION", version),
                 ("CREATED_TIMESTAMP", QSO.adifTimestamp.string(from: Date()))]
     }
 

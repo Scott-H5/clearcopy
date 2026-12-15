@@ -10,7 +10,7 @@
 // said as it happens (the existing progress messages); this keeps them
 // in one place you can read at your own pace.
 //
-// Kept only while Solid Copy is open (not saved to disk), newest first,
+// Kept only while Clearcopy is open (not saved to disk), newest first,
 // and capped at `limit` so a long session can't grow without bound. Each
 // item records what it was for, so the window reads like a history.
 //

@@ -96,7 +96,7 @@ final class CallsignLookup {
     private var cacheURL: URL? {
         try? FileManager.default
             .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            .appendingPathComponent("Solid Copy", isDirectory: true)
+            .appendingPathComponent("Clearcopy", isDirectory: true)
             .appendingPathComponent("LookupCache.json")
     }
 

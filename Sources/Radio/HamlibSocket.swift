@@ -128,7 +128,7 @@ final class HamlibSocket: @unchecked Sendable {
         setsockopt(socket, SOL_SOCKET, SO_RCVTIMEO, &limit, limitSize)
         setsockopt(socket, SOL_SOCKET, SO_SNDTIMEO, &limit, limitSize)
         // If the program goes away mid-send, report an error rather than
-        // ending Solid Copy (which is what a "broken pipe" does by default).
+        // ending Clearcopy (which is what a "broken pipe" does by default).
         var on: Int32 = 1
         setsockopt(socket, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
         return true

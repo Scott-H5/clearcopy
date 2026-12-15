@@ -2,15 +2,15 @@
 //
 // Copies a backup of the log, and the scanned QSL cards, to a second
 // folder you choose (Settings > Backups), such as one in iCloud Drive, so
-// a copy survives losing this Mac. Solid Copy's own backups (LogDatabase,
+// a copy survives losing this Mac. Clearcopy's own backups (LogDatabase,
 // the newest 20 beside the log) stay where they are; this is the copy
 // somewhere else.
 //
 // In the folder:
-//   Solid Copy log 2026-11-16 143205Z.sqlite   the newest 20 are kept
+//   Clearcopy log 2026-11-16 143205Z.sqlite   the newest 20 are kept
 //   QSL Cards/                                 every scanned card
-// A log backup is a complete SQLite file: File > Import… in Solid Copy
-// can't read it yet, but copying it over Logbook.sqlite (with Solid Copy
+// A log backup is a complete SQLite file: File > Import… in Clearcopy
+// can't read it yet, but copying it over Logbook.sqlite (with Clearcopy
 // quit) restores the log, and any SQLite tool can read it.
 //
 // Cards are copied only when new (same name, same size already there is
@@ -24,7 +24,7 @@
 import Foundation
 
 enum BackupCopy {
-    static let prefix = "Solid Copy log "
+    static let prefix = "Clearcopy log "
     static let keep = 20
 
     struct Result: Equatable {
@@ -33,7 +33,7 @@ enum BackupCopy {
     }
 
     // Copies `backup` (one of LogDatabase's backups, named "Logbook
-    // <date>.sqlite") into `folder` as "Solid Copy log <date>.sqlite",
+    // <date>.sqlite") into `folder` as "Clearcopy log <date>.sqlite",
     // drops all but the newest `keep` there, and copies new cards from
     // `cards` (if it exists) into folder/QSL Cards.
     static func copy(_ backup: URL, cards: URL?, to folder: URL, keep: Int = keep) throws -> Result {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Signs a built Solid Copy with a Developer ID, inside out, as Sparkle
+# Signs a built Clearcopy with a Developer ID, inside out, as Sparkle
 # (the updater, Sources/App/Updates.swift) needs:
 #
 #   bash tools/sign-app.sh <path to the .app> "<signing identity>" [--timestamp]
@@ -10,7 +10,7 @@
 # Why inside out, and not codesign --deep: Sparkle's helpers (its
 # installer, downloader, Autoupdate and Updater.app) come from Sparkle
 # signed "ad hoc", with no developer, so each is signed with yours, with
-# the hardened runtime and no entitlements of Solid Copy's: the installer
+# the hardened runtime and no entitlements of Clearcopy's: the installer
 # must not be sandboxed, or it couldn't replace the app. (--deep would
 # give every one of them the app's sandbox.) Then Sparkle's framework,
 # then the app last, so its signature covers theirs. The app keeps the

@@ -32,7 +32,7 @@ struct RadioReading: Equatable {
     var band: String? { Bands.name(forHertz: hertz) }
 
     // ADIF MODE and SUBMODE. USB and LSB are both SSB to ADIF, with the
-    // sideband as the submode. nil for modes Solid Copy can't name for
+    // sideband as the submode. nil for modes Clearcopy can't name for
     // ADIF: the data modes (the radio says "PKTUSB", not whether it's
     // FT8 or PSK31), so the mode you typed is kept.
     var adifMode: (mode: String, submode: String)? {

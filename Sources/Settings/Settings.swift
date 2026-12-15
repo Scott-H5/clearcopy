@@ -62,7 +62,7 @@ enum Settings {
 
     // Sent whenever a setting that changes the main window (the form's
     // fields, the log's columns) changes, so the window can rebuild.
-    static let didChange = Notification.Name("SolidCopySettingsDidChange")
+    static let didChange = Notification.Name("ClearcopySettingsDidChange")
 
     // Called once at launch: the values used until you change them.
     static func registerDefaults() {
@@ -507,7 +507,7 @@ enum Settings {
         set { defaults.set(newValue, forKey: "lotw.lastQSL") }
     }
     // Whether confirmations have been fetched with their details (where
-    // the other station was) since Solid Copy began asking for them
+    // the other station was) since Clearcopy began asking for them
     // (v1.5). Until then the next sync asks for every confirmation again,
     // once, so older ones get their details too.
     static var lotwHasDetails: Bool {
@@ -516,7 +516,7 @@ enum Settings {
     }
     // Settings > Uploads, QRZ Logbook (QRZLogbook.swift): your logbook's
     // API key, from the logbook's Settings on qrz.com, kept in the
-    // Keychain ("Solid Copy: QRZ Logbook") like a password.
+    // Keychain ("Clearcopy: QRZ Logbook") like a password.
     static var qrzLogbookKey: String {
         Keychain.password(for: Keychain.qrzLogbookAccount, service: Keychain.qrzLogbookService) ?? ""
     }
@@ -542,13 +542,13 @@ enum Settings {
         }
     }
     // Settings > Uploads, Club Log (ClubLogUpload.swift): your token, made
-    // on clublog.org (Settings, API), kept in the Keychain ("Solid Copy:
+    // on clublog.org (Settings, API), kept in the Keychain ("Clearcopy:
     // Club Log") like a password.
     static var clubLogToken: String {
         Keychain.password(for: Keychain.tokenAccount, service: Keychain.clubLogService) ?? ""
     }
     // Settings > Uploads, eQSL (EQSLUpload.swift): your eQSL username
-    // (usually your callsign), its password in the Keychain ("Solid Copy:
+    // (usually your callsign), its password in the Keychain ("Clearcopy:
     // eQSL"), and the QTH Nickname, only needed with more than one eQSL
     // account for your callsign.
     static var eqslUsername: String {
@@ -577,7 +577,7 @@ enum Settings {
         get { defaults.data(forKey: "backup.folder") }
         set { defaults.set(newValue, forKey: "backup.folder") }
     }
-    // How often to back up while Solid Copy stays open, if the log changed:
+    // How often to back up while Clearcopy stays open, if the log changed:
     // 0 never, else every so many hours (1, 4 or 24). Every 4 hours to
     // start: since only the newest 20 backups are kept, hourly ones on a
     // busy weekend would push out older days.
@@ -597,8 +597,8 @@ enum Settings {
         set { defaults.set(newValue, forKey: "backup.problem") }
     }
 
-    // The folder Solid Copy and TQSL swap files in, as a bookmark (the
-    // App Sandbox lets Solid Copy use a folder you chose, again later).
+    // The folder Clearcopy and TQSL swap files in, as a bookmark (the
+    // App Sandbox lets Clearcopy use a folder you chose, again later).
     static var lotwFolderBookmark: Data? {
         get { defaults.data(forKey: "lotw.folder") }
         set { defaults.set(newValue, forKey: "lotw.folder") }

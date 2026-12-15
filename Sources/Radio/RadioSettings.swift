@@ -21,7 +21,7 @@ struct RadioSettings: Codable, Equatable {
     var port: String = ""
     // The port's speed in baud. It must match the radio's own setting.
     var baud: Int = 38_400
-    // Solid Copy's own driver for Kenwood and Elecraft radios (KenwoodClient),
+    // Clearcopy's own driver for Kenwood and Elecraft radios (KenwoodClient),
     // which talks to the port directly. Off, the radio is reached through
     // Hamlib NET rigctl (below).
     var builtIn: Bool = false

@@ -48,6 +48,6 @@ enum RadioFailure: Error, Equatable {
     // The radio's serial port has gone (the radio is off or unplugged).
     // Only the built-in driver sees this: rigctld does its own checking.
     case portGone
-    // Another app has the serial port open, so Solid Copy can't.
+    // Another app has the serial port open, so Clearcopy can't.
     case portBusy
 }

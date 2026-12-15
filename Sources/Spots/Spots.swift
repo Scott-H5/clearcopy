@@ -184,7 +184,7 @@ enum POTASpots {
 @MainActor
 final class SpotList {
     static let shared = SpotList()
-    static let didChange = Notification.Name("SolidCopySpotsDidChange")
+    static let didChange = Notification.Name("ClearcopySpotsDidChange")
     static let refreshSeconds: TimeInterval = 60
 
     // Every spot, newest first: POTA's and the DX cluster's (SOTA's too).
@@ -339,7 +339,7 @@ final class SpotList {
         Task {
             do {
                 var request = URLRequest(url: POTASpots.url, timeoutInterval: 20)
-                request.setValue("Solid Copy", forHTTPHeaderField: "User-Agent")
+                request.setValue("Clearcopy", forHTTPHeaderField: "User-Agent")
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                     throw DatabaseError(message: "POTA didn't send its spots.")

@@ -1,6 +1,6 @@
 // Tone.swift
 //
-// Solid Copy's own sounds, made here as it runs (a few kilobytes of
+// Clearcopy's own sounds, made here as it runs (a few kilobytes of
 // audio), rather than borrowed from macOS. They're for events that must
 // stand out from every other sound on the Mac, and mean the same on any
 // macOS version (CLAUDE.md, v1 item 9):
@@ -38,12 +38,12 @@ enum Tone: String, CaseIterable {
         switch self {
         case .radioLost: "Two falling notes"
         case .radioBack: "Two rising notes"
-        case .buzz: "Buzz (Solid Copy)"
-        case .knock: "Knock (Solid Copy)"
-        case .marimba: "Falling marimba (Solid Copy)"
-        case .bell: "Bells (Solid Copy)"
-        case .doorbell: "Doorbell (Solid Copy)"
-        case .glide: "Rising glide (Solid Copy)"
+        case .buzz: "Buzz (Clearcopy)"
+        case .knock: "Knock (Clearcopy)"
+        case .marimba: "Falling marimba (Clearcopy)"
+        case .bell: "Bells (Clearcopy)"
+        case .doorbell: "Doorbell (Clearcopy)"
+        case .glide: "Rising glide (Clearcopy)"
         }
     }
 
@@ -128,7 +128,7 @@ enum Tone: String, CaseIterable {
 }
 
 // The two alerts with sounds of their own (Settings > Speech, Sounds).
-// Each plays a Solid Copy sound, a Mac sound, or nothing, as chosen.
+// Each plays a Clearcopy sound, a Mac sound, or nothing, as chosen.
 enum Alert: String, CaseIterable {
     case dupe, needed
 
@@ -146,11 +146,11 @@ enum Alert: String, CaseIterable {
         }
     }
 
-    // The Mac's own sounds, offered after Solid Copy's.
+    // The Mac's own sounds, offered after Clearcopy's.
     static let macSounds = ["Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse", "Ping",
                             "Pop", "Purr", "Sosumi", "Submarine", "Tink"]
 
-    // Every choice: (saved name, title). Solid Copy's by their Tone name,
+    // Every choice: (saved name, title). Clearcopy's by their Tone name,
     // the Mac's as "mac:Basso", and "none".
     static var choices: [(id: String, title: String)] {
         Tone.alertChoices.map { ($0.rawValue, $0.title) }

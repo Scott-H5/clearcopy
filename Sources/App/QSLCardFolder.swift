@@ -1,7 +1,7 @@
 // QSLCardFolder.swift
 //
 // QSL > Attach Cards from a Folder…: choose a folder of scanned cards,
-// each named by callsign ("W1AW.pdf"), and Solid Copy attaches each to its
+// each named by callsign ("W1AW.pdf"), and Clearcopy attaches each to its
 // contact (QSLCards.swift has the rules), copying it into the log's QSL
 // Cards folder. The folder you chose isn't changed. Then a summary says
 // how many were attached, how many newly counted as received, and which

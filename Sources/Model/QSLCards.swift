@@ -3,7 +3,7 @@
 // Scanned QSL cards, kept with the log.
 //
 // Where they're kept: a "QSL Cards" folder beside the log file
-// (Application Support/Solid Copy/QSL Cards), one file per contact, named
+// (Application Support/Clearcopy/QSL Cards), one file per contact, named
 // by the contact's permanent ID ("8F3A….pdf"). A copy, so the originals
 // can be moved or thrown away and nothing breaks, and not inside the log
 // file, so the log stays small and its backups (one each launch) don't

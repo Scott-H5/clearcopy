@@ -2,10 +2,10 @@
 //
 // Stores contacts in the log file, using Database.swift.
 //
-// Where the log lives: Solid Copy is sandboxed, so its files are in its
+// Where the log lives: Clearcopy is sandboxed, so its files are in its
 // own container folder:
 //   ~/Library/Containers/io.github.scott-h5.solidcopy/Data/
-//       Library/Application Support/Solid Copy/
+//       Library/Application Support/Clearcopy/
 // That folder holds Logbook.sqlite (the log) and a Backups folder.
 // File > Show Log in Finder opens it.
 //
@@ -74,7 +74,7 @@ public final class LogDatabase {
             "app_macloggerdx_ext_val_3", "app_macloggerdx_ext_val_4",
         ]),
         // 4: FISTS (official ADIF fields), and LICW and CWops numbers
-        // (Solid Copy's own fields, as ADIF has none) (2026-11-14).
+        // (Clearcopy's own fields, as ADIF has none) (2026-11-14).
         addColumns(["fists", "fists_cc", "app_solidcopy_licw", "app_solidcopy_cwops"]),
         // 5: The SQL log format's own fields taken out again (2026-11-15). Checked
         // against the author's log: its QSL text was a bulk mark ("CardC" with

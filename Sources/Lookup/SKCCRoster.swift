@@ -2,7 +2,7 @@
 //
 // SKCC's member list: every Straight Key Century Club member's number and
 // call, which SKCC publishes as one text file (about 2 MB, 31,000
-// members). Solid Copy keeps a copy beside the log and fetches a fresh one
+// members). Clearcopy keeps a copy beside the log and fetches a fresh one
 // when it's a week old, so looking a call up is instant and works without
 // the internet. Nothing about you or your log is sent: it's a plain
 // download of a public file.
@@ -202,7 +202,7 @@ final class SKCCRoster {
     private var fileURL: URL? {
         try? FileManager.default
             .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            .appendingPathComponent("Solid Copy", isDirectory: true)
+            .appendingPathComponent("Clearcopy", isDirectory: true)
             .appendingPathComponent("SKCC members.txt")
     }
 
@@ -257,7 +257,7 @@ final class SKCCRoster {
     private func fetch() async -> (ok: Bool, text: String) {
         do {
             var request = URLRequest(url: Self.url, timeoutInterval: 60)
-            request.setValue("Solid Copy (Mac ham logger)", forHTTPHeaderField: "User-Agent")
+            request.setValue("Clearcopy (Mac ham logger)", forHTTPHeaderField: "User-Agent")
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                 return (false, "SKCC's list couldn't be fetched: the site answered with an error. The old copy is kept.")

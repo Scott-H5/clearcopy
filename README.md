@@ -1,13 +1,13 @@
-# Solid Copy
+# Clearcopy
 
 A ham radio logging app for the Mac, designed from the start for
 VoiceOver and the keyboard.
 
-"Solid copy" is ham shorthand for "I received everything."
+"Clearcopy" is ham shorthand for "I received everything."
 
 ## Status
 
-Solid Copy is an everyday logger, used on the air with VoiceOver. It:
+Clearcopy is an everyday logger, used on the air with VoiceOver. It:
 
 - logs a contact from the keyboard alone, starting in the Callsign field
 - fills in name, QTH and grid from QRZ (or callook.info)
@@ -47,9 +47,9 @@ are welcome at sc_feedback@icloud.com or as an issue on GitHub.
 ## Installing
 
 Download the zip from the latest release at
-https://github.com/Scott-H5/solid-copy/releases and open it. You get a
-folder with two things in it: **Solid Copy.app** and this Read Me
-(**Solid Copy Read Me.html**). Drag Solid Copy.app to your Applications
+https://github.com/Scott-H5/clearcopy/releases and open it. You get a
+folder with two things in it: **Clearcopy.app** and this Read Me
+(**Clearcopy Read Me.html**). Drag Clearcopy.app to your Applications
 folder, then open it. It's signed and notarized, so macOS opens it
 without warnings. It needs macOS 14 (Sonoma) or later.
 
@@ -57,29 +57,29 @@ without warnings. It needs macOS 14 (Sonoma) or later.
 
 A Linux version for Ubuntu (GNOME) is in its early stages: one logging
 window so far, built from source. How to build it, and what it does
-yet: [Linux/SolidCopyGTK/README.md](Linux/SolidCopyGTK/README.md).
+yet: [Linux/ClearcopyGTK/README.md](Linux/ClearcopyGTK/README.md).
 
 ### Updates
 
-From version 1.6.5, Solid Copy updates itself. The second time you open
+From version 1.6.5, Clearcopy updates itself. The second time you open
 it, it asks whether to check for updates automatically (once a day).
-**Solid Copy > Check for Updates…** checks now, and **Check for Updates
+**Clearcopy > Check for Updates…** checks now, and **Check for Updates
 Automatically** (ticked when on) turns the daily check on or off. A new
 version is offered in a window with its release notes; **Install
-Update** downloads it, replaces Solid Copy and opens it again. Updates
+Update** downloads it, replaces Clearcopy and opens it again. Updates
 come from this project's GitHub releases, and each must be signed with
-the author's key, or Solid Copy refuses it. Updating is done by Sparkle
+the author's key, or Clearcopy refuses it. Updating is done by Sparkle
 (sparkle-project.org).
 
-This Read Me is also inside the app: **Help > Solid Copy Help**
+This Read Me is also inside the app: **Help > Clearcopy Help**
 (Command-?) opens it in your web browser, with no internet needed, so
-it's there in the field too. **Help > Solid Copy on GitHub** opens the
+it's there in the field too. **Help > Clearcopy on GitHub** opens the
 project's page, with the latest version. In the browser, VO-Command-H
 moves from heading to heading.
 
 ## Testing it
 
-Thank you for trying Solid Copy. What's most useful to hear about is how
+Thank you for trying Clearcopy. What's most useful to hear about is how
 it feels to use:
 
 - **Is it intuitive?** Could you find your way around without help, and
@@ -98,13 +98,13 @@ If something goes wrong, please say:
 - what kind of Mac it is (for example, a MacBook Air with an M2)
 
 Email sc_feedback@icloud.com, or open an issue at
-https://github.com/Scott-H5/solid-copy/issues, where others can see it
+https://github.com/Scott-H5/clearcopy/issues, where others can see it
 and add to it. Ideas and requests for new features are welcome both
 ways.
 
 ## First setup
 
-The first time Solid Copy opens, with no callsign set, a short sheet asks
+The first time Clearcopy opens, with no callsign set, a short sheet asks
 for three things:
 
 - **Callsign**: yours, such as W1AW. Every contact you log carries it, and
@@ -148,7 +148,7 @@ end.
 | Command-L | Go to Callsign |
 | Command-I | Go to the newest contact in the log |
 | Command-comma | Settings |
-| Command-0 | Bring back the logging window if it was closed (so does clicking Solid Copy in the Dock) |
+| Command-0 | Bring back the logging window if it was closed (so does clicking Clearcopy in the Dock) |
 | Command-1 | Spots (who's on the air); see Spots below |
 | Command-backtick, Shift-Command-backtick | Next and previous window (the logging window, Spots and Settings) |
 | Control-Command-F | Full screen, and back (Window > Enter Full Screen) |
@@ -229,7 +229,7 @@ a contact whose park is still a search: it says how many match. For a
 two-fer, put a comma between parks ("US-1333,US-1334").
 
 **Hunting a park you tuned to yourself.** You don't have to pick the spot
-in the Spots window. When you leave Callsign, Solid Copy checks POTA's
+in the Spots window. When you leave Callsign, Clearcopy checks POTA's
 spots, and if that call is spotted at a park in the last hour, the park
 goes into the contact and is said with the lookup: "W3XYZ, Ann, Pennsylvania, at
 park US-1333, Big Pocono State Park, Pennsylvania". It's in POTA park if
@@ -281,7 +281,7 @@ and Settings.
 **DX cluster.** A cluster node passes on spots from hams everywhere,
 thousands an hour. Turn it on in **Settings > Spots** and choose a node:
 VE7CC (dxc.ve7cc.net, port 23) to start with, W3LPL, K3LR, or any other
-by its address and port. Solid Copy logs in with the callsign in the profile in
+by its address and port. Clearcopy logs in with the callsign in the profile in
 use, only while the Spots window is open, and reconnects if it drops.
 Each DX spot says its country (from cty.dat, fetched from
 country-files.com and refreshed monthly) and whether you need it: a new
@@ -318,7 +318,7 @@ section and back to the list. Escape or Command-W closes Settings.
 
 ## Speech
 
-Solid Copy talks through VoiceOver, so its messages reach a braille
+Clearcopy talks through VoiceOver, so its messages reach a braille
 display too, and nothing is said when VoiceOver is off. Three kinds of
 message come often and can talk over a contact you're copying, so
 **Settings > Speech** lets you choose how much each says:
@@ -344,7 +344,7 @@ back what you turned down, whenever you want it:
 
 Most sounds are ones every Mac has: Glass for logged, Pop for a lookup
 found, Bottle for not found, Tink for a radio change, Basso for a
-problem. The moments that must stand out have Solid Copy's own sounds,
+problem. The moments that must stand out have Clearcopy's own sounds,
 made so they sound like nothing else on the Mac, and nothing like a CW
 signal or sidetone:
 
@@ -355,7 +355,7 @@ signal or sidetone:
   back.
 
 Choose the dupe and needed sounds in **Settings > Speech**, under
-Sounds (Solid Copy's others, any Mac sound, or none; choosing one plays
+Sounds (Clearcopy's others, any Mac sound, or none; choosing one plays
 it). **Needed sound for DX spots** is New countries only to start with
 (a young log needs nearly every band and mode), New country, band or
 mode, or No sound. A spot plays it once per call and band, and at most
@@ -387,7 +387,7 @@ From HAMQSL.com, N0NBH, updated 1814 UTC.
   said only where it differs.
 - VHF openings (E skip, aurora) are said only when N0NBH reports one.
 - N0NBH updates the figures about once an hour and asks that they're
-  fetched no more often, so Solid Copy fetches them at most hourly, and
+  fetched no more often, so Clearcopy fetches them at most hourly, and
   only when you ask ("Getting band conditions" while it does).
 - If HAMQSL.com can't be reached, the window says so and shows NOAA's
   figures instead (the Space Weather Prediction Center's solar flux and
@@ -397,7 +397,7 @@ From HAMQSL.com, N0NBH, updated 1814 UTC.
 
 ## The radio
 
-Solid Copy reads frequency, band, mode and power from the radio. For
+Clearcopy reads frequency, band, mode and power from the radio. For
 Kenwood and Elecraft radios it uses its own built-in driver, which talks
 to the radio's USB port directly, so nothing else needs installing. Any
 other radio works through hamlib's `rigctld`, which you run yourself (see
@@ -406,7 +406,7 @@ other radio works through hamlib's `rigctld`, which you run yourself (see
 Add your radios in **Settings > Radio** (Command-comma, Command-5):
 **New Radio**, then its connection, manufacturer (Kenwood or Elecraft),
 USB port and speed (the TS-590SG uses 115200, the KX3 38400). There's no
-model to choose: when the radio connects, Solid Copy asks it which model
+model to choose: when the radio connects, Clearcopy asks it which model
 it is, names it ("Kenwood TS-890S connected"), and uses what it knows
 about that model. Settings > Radio shows the model it found. Escape before
 choosing the manufacturer and port cancels the new radio and leaves you
@@ -415,7 +415,7 @@ cancels it too. One radio is in use at a time, whatever the profile.
 
 Your radios are in Control-Command-1, 2, 3 ... (Radio menu) in the order
 they're listed. To change it, choose a radio in **Radio in use** and press
-**Move Up** or **Move Down**: Solid Copy says where it is now ("Kenwood
+**Move Up** or **Move Down**: Clearcopy says where it is now ("Kenwood
 TS-590SG is now first of 2, Control-Command-1").
 
 The built-in driver knows the Kenwood TS-590S, TS-590SG, TS-890S,
@@ -430,7 +430,7 @@ TS-590; please report it, with its name, so it can be added.
   own band scan; press it again to stop. It says when it starts and stops
   (with the frequency it stopped on), not at each step. Kenwood radios only,
   through the built-in driver. The scan's speed is set on the radio, with
-  the knob that also sets RIT and XIT; Solid Copy has no command for it.
+  the knob that also sets RIT and XIT; Clearcopy has no command for it.
 - **Switch radios** in the middle of a session: **Control-Command-1, 2…**
   (the Radio menu lists them), or the radio pop-up under the clocks.
 - The radio pop-up's label is the radio and what it's doing:
@@ -487,14 +487,14 @@ the radio can't ("Elecraft KX3 didn't change its AGC"). If VoiceOver's Quick Nav
 is on, it takes the arrow keys; VO-Up and VO-Down tune instead.
 - Changes are spoken once, naming the radio: "Kenwood TS-590SG
   connected…", "Elecraft KX3 off or unplugged", "… not answering".
-- Solid Copy never gives up: switch the radio on before or after it, off
+- Clearcopy never gives up: switch the radio on before or after it, off
   and on again, or unplug and replug it, and it reconnects by itself.
   Radio > Reconnect Radio starts afresh if you ever want to.
 - A radio that stops answering through the built-in driver has its port
   closed and opened again every few seconds until it answers, since a
   port can go stale while staying open (repeated VoiceOver restarts with
   a USB braille display did it to a TS-590).
-- A missed answer or two isn't called a lost radio: Solid Copy says
+- A missed answer or two isn't called a lost radio: Clearcopy says
   "lost" only after 4 seconds without one. Restarting VoiceOver with a
   USB braille display plugged in can make the radio miss a second's
   read, which before version 1.1.2 was announced as lost, then back.
@@ -508,7 +508,7 @@ is on, it takes the arrow keys; VO-Up and VO-Down tune instead.
 **Settings > Radio > Connect through** has **Hamlib NET rigctl** for a
 rigctld you run yourself, from hamlib, on this Mac or another one. Set its **IP address**
 (127.0.0.1 is this Mac) and **Network port** (4532 is rigctld's usual
-port). Solid Copy then uses that rigctld and nothing else.
+port). Clearcopy then uses that rigctld and nothing else.
 
 To get hamlib, install it with Homebrew (see https://brew.sh for
 installing Homebrew):
@@ -537,8 +537,8 @@ rigctld (Control-C) first, then choose the built-in driver.
 
 **Settings > Radio > Share the radio with other programs** lets
 programs that can use Hamlib NET rigctl, such as WSJT-X, use
-the radio through Solid Copy while you keep
-logging, with no rigctld to run and no switching. Solid Copy answers
+the radio through Clearcopy while you keep
+logging, with no rigctld to run and no switching. Clearcopy answers
 them the way hamlib's rigctld would.
 
 In the other program, choose the radio **Hamlib NET rigctl**, with the
@@ -554,13 +554,13 @@ network server **127.0.0.1** and port **4532**. That's all.
   input, the USB audio they play; set the program's PTT method to CAT.
   Turning it on or off works at once, even for programs already
   connected. Try it into a dummy load first.
-- Solid Copy keeps the radio from being left on the air. It goes back to
+- Clearcopy keeps the radio from being left on the air. It goes back to
   receive if the program that keyed it goes (quits, crashes, loses its
   connection), if sharing or Let them transmit is turned off, if you
-  choose another radio, when Solid Copy quits, and after 5 minutes of
+  choose another radio, when Clearcopy quits, and after 5 minutes of
   one transmission. Each of those is said.
 - One program transmits at a time. A program's first transmission is
-  said ("A program is transmitting through Solid Copy"); later ones
+  said ("A program is transmitting through Clearcopy"); later ones
   aren't, since FT8 keys every 15 seconds. A program saying "receive"
   never cuts off you transmitting with your own microphone.
 - If another program, such as a rigctld, already has port 4532, Solid
@@ -572,13 +572,13 @@ network server **127.0.0.1** and port **4532**. That's all.
   to set the radio up again. Transmitting is never held: it's refused
   until the radio answers. Window > Activity lists each such pause and
   how long it lasted.
-- Solid Copy says when a program connects ("A program connected to the
-  radio through Solid Copy") and when it goes. Window > Activity lists
+- Clearcopy says when a program connects ("A program connected to the
+  radio through Clearcopy") and when it goes. Window > Activity lists
   those, and when sharing starts and stops.
 
 ### The rotor
 
-Solid Copy can turn your antenna through hamlib's **rotctld**, which you
+Clearcopy can turn your antenna through hamlib's **rotctld**, which you
 run for your rotor as you would rigctld for a radio. Turn on **Use a
 rotor through rotctld** in Settings > Radio; leave the address empty for
 this Mac at rotctld's usual port, 127.0.0.1:4533. Start rotctld with
@@ -639,7 +639,7 @@ calling you is still said the moment it's decoded, and a filter you
 change, or WSJT-X clearing its decodes, shows at once. The choice is
 remembered.
 
-Solid Copy listens for WSJT-X while the window is open (or all the
+Clearcopy listens for WSJT-X while the window is open (or all the
 time: see below), at 127.0.0.1 port 2237, which is what WSJT-X sends to unless you've changed it
 (WSJT-X's Settings > Reporting, UDP Server). Only one program can listen
 there; if another has the port, the window says so.
@@ -662,21 +662,21 @@ alone can only say "data", not which digital mode.
 
 **Return** on a decode answers that station: WSJT-X calls it, exactly
 as if you'd double-clicked the decode in WSJT-X's own window, and runs
-its usual sequence of messages. Solid Copy then says "WSJT-X is calling
+its usual sequence of messages. Clearcopy then says "WSJT-X is calling
 W1AW", or, if WSJT-X didn't take it, what to check. **Stop
 Transmitting** (Command-period, while this window is in front) stops
 WSJT-X at once. For both, WSJT-X's **Settings > Reporting > Accept UDP
 requests** must be on.
 
-Transmitting goes through your radio setup as usual: with Solid Copy
+Transmitting goes through your radio setup as usual: with Clearcopy
 sharing the radio, **Let them transmit** must be on (Settings > Radio),
 and WSJT-X's own Enable Tx decides whether it actually transmits.
 
 **Contacts you log in WSJT-X** (its Log QSO window, or automatically, if
-you've set it to) go straight into the Solid Copy log that's open: call,
+you've set it to) go straight into the Clearcopy log that's open: call,
 grid, reports, band, frequency, mode and times, as WSJT-X sent them, with
 your profile's rig, county and so on filling in what WSJT-X doesn't know,
-and the name and QTH from your callsign lookup. Solid Copy says "Logged
+and the name and QTH from your callsign lookup. Clearcopy says "Logged
 KJ5IUY from WSJT-X", even with WSJT-X in front, and the contact uploads
 like any other (never from a test log). One already in the log isn't
 added again. This works while the WSJT-X Decodes window is open, or
@@ -684,7 +684,7 @@ all the time with the setting below; WSJT-X keeps its own log too
 (wsjtx_log.adi), which File > Import… reads if a contact was missed.
 
 **Listening in the background.** Settings > WSJT-X, **Listen for WSJT-X
-all the time**: Solid Copy listens from the moment it opens, so every
+all the time**: Clearcopy listens from the moment it opens, so every
 contact you log in WSJT-X goes into the open log, with the decodes
 window closed. Only the contacts WSJT-X logs are added, never its
 decodes. With it, **Alert me with the decodes window closed** (on unless
@@ -697,10 +697,10 @@ you turn it off) tells you, with the needed sound:
   can't be told from one. Each needed station is told once per band an
   hour, and what one FT8 period brings comes together.
 
-With Solid Copy in front VoiceOver says it; with another app in front
+With Clearcopy in front VoiceOver says it; with another app in front
 (WSJT-X, say) it's a Mac notification, which VoiceOver reads. macOS asks
-once to allow Solid Copy's notifications (System Settings >
-Notifications > Solid Copy changes it later). Window > Activity lists
+once to allow Clearcopy's notifications (System Settings >
+Notifications > Clearcopy changes it later). Window > Activity lists
 every alert. With the decodes window open, the window does the telling,
 as before.
 
@@ -735,14 +735,14 @@ and Edit Contact set them.
 On the form, a field can be on screen without being a Tab stop: Make Tab
 Stop and Remove Tab Stop are in the Actions rotor (VO-Command-Space) and
 the shortcut menu. Name starts as not a Tab stop, because lookups fill it
-in. Changes show at once. Drag a column heading to change the order; Solid Copy
+in. Changes show at once. Drag a column heading to change the order; Clearcopy
 remembers it.
 
 ## Building
 
 You need Xcode and XcodeGen (`brew install xcodegen`), and your Apple
 Developer team ID in a file named `team.txt` in this folder. From the
-folder you cloned (or downloaded) Solid Copy into:
+folder you cloned (or downloaded) Clearcopy into:
 
 ```bash
 bash build.sh install
@@ -753,8 +753,8 @@ is signed with it, like the downloads, so switching between a copy you
 built and a downloaded one doesn't ask for your password to read your
 saved logins. Without one, the build keeps its own development signature.
 
-That builds the app, quits Solid Copy if it's open, and installs it as
-`/Applications/Solid Copy.app`. It doesn't open it: open it yourself from
+That builds the app, quits Clearcopy if it's open, and installs it as
+`/Applications/Clearcopy.app`. It doesn't open it: open it yourself from
 the Dock or Spotlight, so it comes up in front and never takes focus
 while you're typing somewhere else.
 
@@ -803,14 +803,14 @@ list, low to high, one line each:
   into a segment (never its edge). Escape goes back to logging.
 
 **The out-of-band warning.** With a license class chosen and **Warn when
-the radio is outside my privileges** on, Solid Copy plays the warning
+the radio is outside my privileges** on, Clearcopy plays the warning
 sound and says so when the radio settles somewhere that isn't yours:
 "Outside your Extra privileges: 14.352 MHz. Nearest: 14.225 to 14.350",
 or "Phone isn't allowed at 14.100 MHz for Extra; here it's CW and data.
 Phone: 14.150 to 14.350". It waits until the radio has stayed there 1.5
 seconds, says it once, and is quiet far from any band (broadcast
 listening). While WSJT-X is working, the radio counts as in a data mode
-even in plain USB. It's about where the radio is: Solid Copy can't tell
+even in plain USB. It's about where the radio is: Clearcopy can't tell
 listening from transmitting. Window > Activity lists each warning.
 
 **A frequency typed in Callsign gets the usual mode there** (Settings >
@@ -826,7 +826,7 @@ is. To choose the mode yourself, type it with the frequency: "14.050 CW".
 (Settings > Band Plan > **Show Band Plan Files**, with a README on the
 format), so another country's plan can be added as a file, and it's then
 in the Band plan pop-up. There's no official list to download them from,
-so Solid Copy comes with the United States plan.
+so Clearcopy comes with the United States plan.
 
 ## Awards
 
@@ -945,7 +945,7 @@ minimum contact, are taken on trust.
 
 ## Callsign lookups
 
-Open **Solid Copy > Settings…** (Command-comma), enter your QRZ.com
+Open **Clearcopy > Settings…** (Command-comma), enter your QRZ.com
 username and password, and press **Save and Test**. The password is kept
 in the Keychain. A free QRZ account gives only a few fields (mostly the
 name); a paid XML subscription gives everything. callook.info, free and
@@ -978,7 +978,7 @@ When you leave Callsign, empty club fields are filled in, and the
 numbers are said with the lookup ("..., SKCC 12345 Tribune, worked
 twice before"):
 
-- **SKCC** from SKCC's own member list. Solid Copy keeps a copy (about
+- **SKCC** from SKCC's own member list. Clearcopy keeps a copy (about
   2 MB, fetched again each week; Settings > Clubs has Fetch SKCC List
   Now). It's the authority, so a member's newest award letter (C
   Centurion, T Tribune, S Senator) is the one logged.
@@ -1071,7 +1071,7 @@ Settings…**):
   kept faint so the text stays clear, and **What the picture shows**, a
   description that's the picture's alternative text in the PDF and the
   card's last line. No picture of your own? **Use the J-38 Picture**
-  puts Solid Copy's photo of a J-38 straight key there, described for
+  puts Clearcopy's photo of a J-38 straight key there, described for
   you. It's public domain (photo by Lou Sander; see docs/CREDITS.md), so
   cards need no credit line.
 - **Show Sample Card**: a card for a made-up contact, opened in Preview,
@@ -1097,11 +1097,11 @@ under Logbook of the World:
   contact.
 - **Upload automatically**: see [Automatic uploads](#automatic-uploads).
 - **Choose Folder for TQSL…**: a folder (a new one in Documents is
-  fine) where Solid Copy leaves the contacts for TQSL and TQSL leaves its
-  log. Solid Copy is sandboxed, so it needs a folder you chose.
+  fine) where Clearcopy leaves the contacts for TQSL and TQSL leaves its
+  log. Clearcopy is sandboxed, so it needs a folder you chose.
 - **Install TQSL Script…**: once. A Save dialog opens in the one folder
   macOS lets a sandboxed app run scripts from; press Save. The script
-  (two lines) only starts TQSL with what Solid Copy passes it. Delete it
+  (two lines) only starts TQSL with what Clearcopy passes it. Delete it
   from that folder to stop.
 
 Uploads need TQSL (the ARRL's TrustedQSL) installed with your callsign
@@ -1118,7 +1118,7 @@ location they signed with in TQSL: their state, county, CQ and ITU
 zones, DXCC entity, WPX prefix and IOTA island. These are what LoTW gives
 award credit for, so they replace what a callsign lookup filled in (a
 lookup gives where someone lives today, which may not be where they
-operated from). The first sync after updating Solid Copy gets all your
+operated from). The first sync after updating Clearcopy gets all your
 confirmations again, once, so older ones get these details too; it can
 take a minute.
 
@@ -1156,7 +1156,7 @@ Uploads**, under Club Log; **QSL > Club Log Token…** goes straight to the
 token field.
 
 - **Token**: on clublog.org, open Settings, then the API tab. Give the
-  token a label (Solid Copy), leave Test mode unticked, and choose
+  token a label (Clearcopy), leave Test mode unticked, and choose
   Create token. Copy it at once (Club Log shows it only once), paste it
   here, and press Return. It's kept in the Keychain.
 - **Upload contacts from** and **Upload automatically**, as for LoTW.
@@ -1217,12 +1217,12 @@ Each service's **Upload automatically** (Settings > Uploads) is one of:
   together, with any corrections. Best for LoTW, which can't change a
   contact once it has it.
 
-Only contacts you log on the form while Solid Copy is open go up this
+Only contacts you log on the form while Clearcopy is open go up this
 way; older ones and imports wait for Sync or Upload. When it works you
 hear nothing, so logging isn't interrupted. A problem is said once, with
 the warning sound. Without internet, the contacts wait and go with the
 next contact, or ten minutes later. Quitting while contacts wait is
-fine: they go half a minute after you next open Solid Copy.
+fine: they go half a minute after you next open Clearcopy.
 
 Each log can also say no. **New Log…** and **New Contest Log…** have a
 checkbox, **Upload its contacts automatically**, on to begin with: turn
@@ -1233,13 +1233,13 @@ time. A test log never uploads, so it's always off there.
 
 ## CW through a WinKeyer
 
-Solid Copy can send CW through a K1EL WinKeyer (tested with a WinKeyer
+Clearcopy can send CW through a K1EL WinKeyer (tested with a WinKeyer
 Mini). Set it up in **Settings > CW** (the last section): the WinKeyer's
 port, the speed, your name, and the eight messages.
 
 - **CW > Connect WinKeyer** opens it. Only one app can have the
   WinKeyer at a time, so quit any other app using it first; if one has
-  it, you hear so. Solid Copy never connects by itself, and lets go when it
+  it, you hear so. Clearcopy never connects by itself, and lets go when it
   quits (the WinKeyer goes back to its own settings).
 - **F1 to F8** send the messages. The CW menu lists each one, so reading
   the menu reminds you what each key sends.
@@ -1267,10 +1267,10 @@ unplugged from the radio, or into a dummy load.
 
 ## Contests
 
-Contests are plain text files in Solid Copy's Contests folder (**File >
+Contests are plain text files in Clearcopy's Contests folder (**File >
 Contests > Show Contest Files** opens it, with a README explaining the format). A
 change to a file, or a new file, works at once, with no new version of
-Solid Copy. ARRL Field Day's file and SKCC's events are there to start:
+Clearcopy. ARRL Field Day's file and SKCC's events are there to start:
 
 ```
 name: ARRL Field Day
@@ -1298,7 +1298,7 @@ dupes new exchange: yes            again when the exchange changes (a rover's gr
 ```
 
 **Filling in the exchange.** In a contest log, when you leave Callsign,
-Solid Copy fills empty exchange fields with what the station gave you
+Clearcopy fills empty exchange fields with what the station gave you
 earlier in the contest (on another band, say), and a CQ zone with
 their country's zone when nothing else gave it (not for a country with
 several zones, such as the US). It's said with the lookup ("Filled in:
@@ -1357,7 +1357,7 @@ also be **country** (the DXCC country, from the call) and **prefix**
 (CQ WPX's: N8 for N8BJQ, EA8 for EA8/DL1ABC), with fields such as
 zone.
 
-Solid Copy comes with files for SKCC's regular events: **SKCC Sprint**
+Clearcopy comes with files for SKCC's regular events: **SKCC Sprint**
 (SKS), **Sprint Europe** (SKSE), **Asia Sprint** (SKSA), **Weekend
 Sprintathon** (WES), the **QSO Party** and the **Slow Speed Saunter**.
 Each file's comments give its times, rules and where to submit. They're
@@ -1371,7 +1371,7 @@ log, and Contest Score… gives you those totals in the form's order.
   number with its C, T or S, so often you only type the RST.
 - Put your own exchange in Exchange sent on the profile: "PA SAM 12345T".
 - Copied the SKCC number but not the call? Leave Callsign empty, type
-  the number in SKCC number, and move on: Solid Copy fills in the
+  the number in SKCC number, and move on: Clearcopy fills in the
   member's call from SKCC's list, says it ("Callsign W 1 A B C, from
   SKCC 12345"), and looks it up as if you'd typed it. This works on any
   form with SKCC number, not only in SKCC's events. A number no member
@@ -1395,14 +1395,14 @@ the last full weekend of November):
 - It's scored as CQ's rules say: 0 points in your own country, 1 on your
   own continent (2 between North American stations), 3 on another,
   times the zones and countries worked on each band. CQ also counts some
-  European countries (WAE) that Solid Copy doesn't, so a European
+  European countries (WAE) that Clearcopy doesn't, so a European
   station's claimed score may be a little low; CQ's count is what
   matters.
 - Export a Cabrillo log (File > Export…, Cabrillo) and submit it at
   cqww.com. The file's category lines say single operator, all bands,
   low power (up to 100 watts) and non-assisted: change them in the file
   if your entry is different.
-- A file of Solid Copy's own that you haven't changed is brought up to
+- A file of Clearcopy's own that you haven't changed is brought up to
   date by a newer version (as CQ WW's was, with its scoring); one you've
   edited is left as it is.
 
@@ -1440,7 +1440,7 @@ Finder**. Then Import…, Export… and Back Up Now; then **Contests** (a
 submenu: Contest Score…, Show Contest Files, Save Profile as Contest…); then Save
 Contact and Close Window.
 
-Solid Copy starts with one log, the **main log**. You can make more:
+Clearcopy starts with one log, the **main log**. You can make more:
 
 - **File > New Log > New Log…** (Command-N): a log of its own, for a special event or a
   contest kept apart from everyday contacts. Uploading by hand works as
@@ -1455,7 +1455,7 @@ Solid Copy starts with one log, the **main log**. You can make more:
   automatically, and its backups stay on this Mac.
 - **File > Open Log**: every log, the open one ticked. Choosing one
   switches to it and says which log is open and how many contacts it
-  has. The window title always names the open log ("Solid Copy, Main
+  has. The window title always names the open log ("Clearcopy, Main
   log, Home").
 - **File > Delete This Log…** (any log but the main one): after asking,
   with how many contacts it has, moves the log, its backups and cards to
@@ -1463,7 +1463,7 @@ Solid Copy starts with one log, the **main log**. You can make more:
   LoTW and QRZ. The main log can't be deleted from the menu, on purpose:
   it's your real logbook. To empty it, select all in its log
   (Command-A) and press Delete (Command-Z undoes it). To remove it
-  altogether, quit Solid Copy, use File > Show Log in Finder first to
+  altogether, quit Clearcopy, use File > Show Log in Finder first to
   find its folder, and move Logbook.sqlite to the Trash (leave the Logs
   folder: it holds your other logs); the next launch starts an empty
   main log. Backups, beside the log and in your backup folder, are kept.
@@ -1486,36 +1486,36 @@ Home. You hear the profile with the log's name.
 Each log has its own contacts, backups and scanned cards. Profiles,
 radios, lookups and your logins are shared by all of them. Switching
 needs an empty form, so a contact you're typing is never lost: log it
-or press Escape first. Solid Copy opens the log you had open when you
+or press Escape first. Clearcopy opens the log you had open when you
 quit.
 
 ## Backups
 
-Solid Copy backs up the log each time it opens, and before imports,
+Clearcopy backs up the log each time it opens, and before imports,
 keeping the newest 20 beside the log (File > Show Log in Finder). Those
 go if the Mac or its drive does, so choose a second folder in
 **Settings > Backups** (the last section in the sidebar): **Choose Backup
 Folder…** opens the usual Open dialog, where iCloud Drive is in the
 sidebar and New Folder makes one.
 
-A copy then goes there when Solid Copy opens; while it's open, on the
+A copy then goes there when Clearcopy opens; while it's open, on the
 schedule in Settings > Backups (**Every 4 hours** to start, or every hour,
 once a day, or never); when it quits; and with **File > Back Up Now**.
 The schedule and quitting only back up if the log changed. They also
 back up beside the log when no folder is chosen.
-The newest 20 are kept there as "Solid Copy log 2026-11-16
+The newest 20 are kept there as "Clearcopy log 2026-11-16
 143205Z.sqlite", with your scanned cards in a QSL Cards folder. You hear
 nothing when it works; a problem is said with the warning sound (one at
-quit is said the next time you open Solid Copy).
+quit is said the next time you open Clearcopy).
 
-To restore: quit Solid Copy, then copy a backup over Logbook.sqlite in
+To restore: quit Clearcopy, then copy a backup over Logbook.sqlite in
 the folder File > Show Log in Finder opens, renaming it Logbook.sqlite.
 
 ## Importing and exporting
 
 **File > Import…** (Shift-Command-I) reads ADIF files (.adi, .adif), ADX files (.adx, ADIF
 written as XML) and log files in the SQL format (.sql). It works out which
-from the file itself. The file is only read, never changed. Solid Copy
+from the file itself. The file is only read, never changed. Clearcopy
 backs up its own log first, skips contacts it already has, and Edit >
 Undo takes the import back out.
 
@@ -1524,15 +1524,15 @@ or as a CSV spreadsheet. ADIF and ADX carry exactly the same fields; use
 whichever the other program or service asks for. Notes are private, so they're left out unless you tick
 Include QSO notes.
 
-To check importing and exporting without changing your Solid Copy log,
+To check importing and exporting without changing your Clearcopy log,
 run `tools/check-import-export.sh` (see Checks).
 
 ## Checks
 
 For anyone changing the code. Each area has its own check; run the ones
-for what you changed, from the folder you cloned Solid Copy into, such
+for what you changed, from the folder you cloned Clearcopy into, such
 as `bash tools/check-uploads.sh`. Every line should start with PASS. None
-of them touch your Solid Copy log.
+of them touch your Clearcopy log.
 
 - `tools/check-log-database.sh`: the log file
 - `tools/check-import-export.sh`: ADIF, ADX, CSV and SQL log file
@@ -1577,9 +1577,9 @@ of them touch your Solid Copy log.
 
 ## Removing it
 
-Solid Copy keeps its files in three places. To remove it completely:
+Clearcopy keeps its files in three places. To remove it completely:
 
-1. **The app:** in Finder, drag Solid Copy from Applications to the Trash.
+1. **The app:** in Finder, drag Clearcopy from Applications to the Trash.
 2. **Your log and settings:** in Finder, choose Go > Go to Folder (Shift-Command-G)
    and paste `~/Library/Containers/io.github.scott-h5.solidcopy`. Move that
    whole folder to the Trash. It holds your logs (Logbook.sqlite, and any
@@ -1587,25 +1587,25 @@ Solid Copy keeps its files in three places. To remove it completely:
    lists, and the radio log if you recorded one. Export your logs first
    (File > Export…) if you want to keep the contacts, because emptying the
    Trash can't bring them back.
-3. **Passwords:** open Keychain Access, search for "Solid Copy", and delete
-   the entries named "Solid Copy: …" (QRZ.com, LoTW, QRZ Logbook, Club Log,
+3. **Passwords:** open Keychain Access, search for "Clearcopy", and delete
+   the entries named "Clearcopy: …" (QRZ.com, LoTW, QRZ Logbook, Club Log,
    eQSL). Those are the logins for the services you've set up.
 
 Your backups aren't in that folder if you chose another one under Settings >
-Backups, such as a folder in iCloud Drive. Solid Copy doesn't delete them,
+Backups, such as a folder in iCloud Drive. Clearcopy doesn't delete them,
 so remove that folder yourself if you don't want the copies.
 
-Nothing else is left behind: Solid Copy starts no helper programs, and it
+Nothing else is left behind: Clearcopy starts no helper programs, and it
 lets go of the radio's port when it quits.
 
 ## Licence
 
-Solid Copy is licensed under the GNU General Public License, version 3
+Clearcopy is licensed under the GNU General Public License, version 3
 (GPL-3.0). The full text is in the LICENSE file.
 
-Solid Copy works with radios through Hamlib's rigctld, which you run
+Clearcopy works with radios through Hamlib's rigctld, which you run
 yourself for radios the built-in driver doesn't cover. Thank you to the
 Hamlib project and its contributors:
 https://hamlib.github.io/ (source code at
 https://github.com/Hamlib/Hamlib). docs/CREDITS.md lists everything
-Solid Copy includes and its licence.
+Clearcopy includes and its licence.

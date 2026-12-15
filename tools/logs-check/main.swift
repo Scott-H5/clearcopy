@@ -15,7 +15,7 @@ import AppKit
 
 func check(_ ok: Bool, _ what: String) { print(ok ? "PASS" : "FAIL", what); if !ok { exit(1) } }
 
-let suite = "solidcopy.logs-check.\(UUID().uuidString)"
+let suite = "clearcopy.logs-check.\(UUID().uuidString)"
 LogList.defaults = UserDefaults(suiteName: suite)!
 defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
 let work = FileManager.default.temporaryDirectory.appendingPathComponent("logs-check-\(UUID().uuidString)")
@@ -73,9 +73,9 @@ check(LogList.all.first?.profileID == fieldDayProfile && LogList.all.first?.isMa
       "the main log remembers one too, and stays first")
 
 // MARK: Where files go
-let base = URL(fileURLWithPath: "/Base/Solid Copy")
-check(LogList.fileURL(for: .main, in: base).path == "/Base/Solid Copy/Logbook.sqlite", "the main log stays where it was")
-check(LogList.fileURL(for: contest, in: base).path == "/Base/Solid Copy/Logs/\(contest.id.uuidString)/Logbook.sqlite",
+let base = URL(fileURLWithPath: "/Base/Clearcopy")
+check(LogList.fileURL(for: .main, in: base).path == "/Base/Clearcopy/Logbook.sqlite", "the main log stays where it was")
+check(LogList.fileURL(for: contest, in: base).path == "/Base/Clearcopy/Logs/\(contest.id.uuidString)/Logbook.sqlite",
       "another log has a folder of its own, named by its ID")
 
 // MARK: A test log never uploads

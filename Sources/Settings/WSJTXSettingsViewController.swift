@@ -29,7 +29,7 @@ final class WSJTXSettingsViewController: NSViewController {
         listenBox.target = self
         listenBox.action = #selector(toggleListen(_:))
         let listenNote = NSTextField(wrappingLabelWithString:
-            "With this on, Solid Copy listens for WSJT-X from the moment it opens, not only while Window > "
+            "With this on, Clearcopy listens for WSJT-X from the moment it opens, not only while Window > "
             + "WSJT-X Decodes is open, so every contact you log in WSJT-X goes into the open log. Only "
             + "contacts WSJT-X logs are added, never its decodes. WSJT-X sends to 127.0.0.1 port 2237 "
             + "(its Settings > Reporting, UDP Server), and only one program can listen there.")
@@ -41,7 +41,7 @@ final class WSJTXSettingsViewController: NSViewController {
         alertsBox.action = #selector(toggleAlerts(_:))
         let alertsNote = NSTextField(wrappingLabelWithString:
             "While listening with the decodes window closed: a station calling you, and a needed one (a new "
-            + "country, or new on this band or in data modes), with the needed sound. With Solid Copy in "
+            + "country, or new on this band or in data modes), with the needed sound. With Clearcopy in "
             + "front VoiceOver says it; with another app in front it's a notification, which VoiceOver "
             + "reads (macOS asks once to allow them). Each needed station is told once per band an hour. "
             + "Window > Activity lists them all.")

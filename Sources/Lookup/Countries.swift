@@ -6,7 +6,7 @@
 // countries). Used for DX spots: their country, and whether you need it.
 //
 // The file is fetched the first time it's needed and again each month,
-// and kept as Application Support/Solid Copy/cty.dat.
+// and kept as Application Support/Clearcopy/cty.dat.
 //
 // Its format: a line for each country, then its prefixes up to a ";":
 //
@@ -50,7 +50,7 @@ final class Countries {
         let folder = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                    appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
-        return folder.appendingPathComponent("Solid Copy", isDirectory: true).appendingPathComponent("cty.dat")
+        return folder.appendingPathComponent("Clearcopy", isDirectory: true).appendingPathComponent("cty.dat")
     }()
 
     private var table: CountryTable?

@@ -1,6 +1,6 @@
 // tools/scale-check/main.swift
 //
-// How Solid Copy copes with a very big log. Fills a throwaway log with N
+// How Clearcopy copes with a very big log. Fills a throwaway log with N
 // made-up contacts (about 20 fields each, like a real logged contact),
 // then times the things that matter and reports memory use:
 //   saving them all, opening the log, a "worked before" check, a search

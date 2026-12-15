@@ -14,7 +14,7 @@
 // that crosses a border.
 //
 // Where it's kept: its own file, Parks.sqlite, beside the log (not in it:
-// the log is backed up each time Solid Copy opens, and this is reference
+// the log is backed up each time Clearcopy opens, and this is reference
 // data that's easy to fetch again). A fresh copy is built in a new file
 // and only then put in place, so a failed download never leaves a broken
 // list. It's fetched the first time a park field is used (or from
@@ -71,7 +71,7 @@ final class ParkList {
         let folder = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                    appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
-        return folder.appendingPathComponent("Solid Copy", isDirectory: true).appendingPathComponent("Parks.sqlite")
+        return folder.appendingPathComponent("Clearcopy", isDirectory: true).appendingPathComponent("Parks.sqlite")
     }()
 
     private var database: Database?

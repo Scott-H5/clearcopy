@@ -2,7 +2,7 @@
 //
 // A member list from a file you have, for one of your own club fields
 // (Settings > Clubs): a CSV of call and number, such as a club roster
-// saved as CSV. Solid Copy keeps its own copy in Application Support (as
+// saved as CSV. Clearcopy keeps its own copy in Application Support (as
 // it does SKCC's list), so the list survives the file being moved or
 // deleted. ClubNumbers.swift uses it to fill in the field when you leave
 // Callsign: the list is the authority, so its number wins over the one
@@ -40,7 +40,7 @@ enum ClubLists {
     // the old copy (if any) is kept.
     static func use(slot: Int, from source: URL) throws -> Int {
         guard let target = fileURL(slot) else {
-            throw DatabaseError(message: "Solid Copy couldn't find a place to keep the list.")
+            throw DatabaseError(message: "Clearcopy couldn't find a place to keep the list.")
         }
         let data = try Data(contentsOf: source)
         guard data.count <= maximumBytes, let text = String(data: data, encoding: .utf8) else {
@@ -82,7 +82,7 @@ enum ClubLists {
     private static func fileURL(_ slot: Int) -> URL? {
         try? FileManager.default
             .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            .appendingPathComponent("Solid Copy", isDirectory: true)
+            .appendingPathComponent("Clearcopy", isDirectory: true)
             .appendingPathComponent("Club lists", isDirectory: true)
             .appendingPathComponent("club\(slot).csv")
     }

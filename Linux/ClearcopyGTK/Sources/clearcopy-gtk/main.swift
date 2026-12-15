@@ -8,7 +8,7 @@
 import Foundation
 import Gtk
 import CGtk
-import SolidCopyCore
+import ClearcopyCore
 
 // Sets the name a screen reader (Orca) speaks for a widget. Without a name,
 // Orca may read nothing, so every field and button sets one.
@@ -48,7 +48,7 @@ func setEntryText(_ entry: UnsafeMutablePointer<GtkWidget>, _ text: String) {
 }
 
 // The log file: one folder in the user's home, shared with the Mac app's format.
-let logFolder = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".local/share/solid-copy")
+let logFolder = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".local/share/clearcopy")
 let logFile = logFolder.appendingPathComponent("log.sqlite")
 
 // Times are typed and shown in UTC, as ADIF requires: 2026-12-01 14:30.
@@ -140,9 +140,9 @@ Application.run(id: "org.solidcopy.app", activationHandler: { app in
     // GTK hands back a widget pointer; a window is a widget, so re-type it.
     let widget = gtk_application_window_new(application)!
     let window = UnsafeMutableRawPointer(widget).assumingMemoryBound(to: GtkWindow.self)
-    gtk_window_set_title(window, "Solid Copy: log a contact")
+    gtk_window_set_title(window, "Clearcopy: log a contact")
     gtk_window_set_default_size(window, 520, 420)
-    setAccessibleName(UnsafeMutableRawPointer(widget), "Solid Copy: log a contact")
+    setAccessibleName(UnsafeMutableRawPointer(widget), "Clearcopy: log a contact")
 
     let grid = gtk_grid_new()!
     let gridTyped = UnsafeMutableRawPointer(grid).assumingMemoryBound(to: GtkGrid.self)

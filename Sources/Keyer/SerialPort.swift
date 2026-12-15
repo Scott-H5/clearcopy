@@ -4,7 +4,7 @@
 // port, set its speed and format with "termios", then read and write
 // bytes. Used for the WinKeyer (WinKeyer.swift). Copied from Keyer
 // Sidetone, where it was tested with the same WinKeyer Mini; kept as its
-// own copy because Solid Copy uses no shared packages.
+// own copy because Clearcopy uses no shared packages.
 //
 // The radio doesn't use this: the built-in driver (KenwoodClient) opens the
 // radio's port with its own settings, and a rigctld you run opens it itself.
@@ -40,7 +40,7 @@ final class SerialPort {
             if errno == EBUSY { throw SerialPortError.inUse }
             throw SerialPortError.cantOpen(String(cString: strerror(errno)))
         }
-        // Exclusive: while Solid Copy has it, no other app can open it too
+        // Exclusive: while Clearcopy has it, no other app can open it too
         // (and one that already has it makes this fail with EBUSY).
         guard ioctl(fd, TIOCEXCL) == 0 else {
             Darwin.close(fd)

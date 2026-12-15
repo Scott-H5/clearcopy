@@ -121,7 +121,7 @@ extension RadioMonitor {
     // Radio > Band Up, Band Down (Control-Command-Up and Down Arrow). The
     // radio's own band keys first (hamlib's BAND_UP and BAND_DOWN, which
     // keep the radio's band memory). A radio that can't (the KX3 through
-    // hamlib, the dummy radio) is tuned by Solid Copy instead: back to
+    // hamlib, the dummy radio) is tuned by Clearcopy instead: back to
     // where you last were on that band this session, or else to a usual
     // spot for the mode (near the CW end, or in the phone part). 60 meters
     // is skipped (its channels are fixed), and 30 meters for phone (it has

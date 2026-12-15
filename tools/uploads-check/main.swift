@@ -3,7 +3,7 @@
 // Checks uploads to QRZ Logbook, Club Log and eQSL, and automatic uploads, with no internet
 // (a pretend QRZ answers) and nothing from your Keychain or Settings:
 //   - which contacts go, and what's sent: the form safely encoded, one
-//     ADIF record without Notes or Solid Copy's own fields;
+//     ADIF record without Notes or Clearcopy's own fields;
 //   - QRZ's answers read right: added, duplicate, refused, key problems;
 //   - an upload marks only what QRZ has, keeps edits made meanwhile, and
 //     stops when the internet is down;
@@ -45,7 +45,7 @@ let record = LogExport.adifRecord(full)
 check(record.hasPrefix("<CALL:6>VE6BBP ") && record.hasSuffix("<EOR>") && !record.contains("<EOH>"),
       "one ADIF record, no header")
 check(record.contains("<BAND:3>20m") && record.contains("<STATION_CALLSIGN:6>N0CALL"), "with its band and station")
-check(!record.contains("NOTES") && !record.contains("APP_SOLIDCOPY"), "without Notes or Solid Copy's own fields")
+check(!record.contains("NOTES") && !record.contains("APP_SOLIDCOPY"), "without Notes or Clearcopy's own fields")
 check(OneByOneUpload.formEncoded("<A:2>x& =+é") == "%3CA%3A2%3Ex%26%20%3D%2B%C3%A9", "form encoding: nothing left to break it")
 let body = String(decoding: QRZLogbook.insertBody(key: "AB-12", qso: full), as: UTF8.self)
 check(body.hasPrefix("KEY=AB-12&ACTION=INSERT&ADIF=%3CCALL%3A6%3EVE6BBP") && body.contains("Bob%20%26%20Al"),
@@ -94,8 +94,8 @@ OneByOneUpload.send = { request in
 var report = await QRZLogbookUpload.upload([a, b, c], logbook: logbook)
 OneByOneUpload.send = sendWithEdit
 @MainActor func now(_ call: String) -> QSO { logbook.contacts.first { $0.call == call }! }
-check(requests.count == 3 && requests.allSatisfy { $0.httpMethod == "POST" && $0.value(forHTTPHeaderField: "User-Agent")?.hasPrefix("SolidCopy/") == true },
-      "one POST per contact, naming Solid Copy")
+check(requests.count == 3 && requests.allSatisfy { $0.httpMethod == "POST" && $0.value(forHTTPHeaderField: "User-Agent")?.hasPrefix("Clearcopy/") == true },
+      "one POST per contact, naming Clearcopy")
 check(UploadService.qrzLogbook.isUploaded(now("K1AAA")) && UploadService.qrzLogbook.isUploaded(now("K1BBB"))
       && !UploadService.qrzLogbook.isUploaded(now("K1CCC")), "added and duplicate marked; refused not: \(report.text)")
 check(now("K1AAA")["name"] == "Edited", "an edit made during the upload is kept")
@@ -246,7 +246,7 @@ let eqslBody = String(decoding: eqslRequest.httpBody!, as: UTF8.self)
 check(eqslRequest.url == EQSLUpload.endpoint && eqslRequest.httpMethod == "POST"
       && eqslRequest.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true
       && eqslBody.contains("name=\"EQSL_USER\"\r\n\r\nN0CALL\r\n") && eqslBody.contains("name=\"EQSL_PSWD\"\r\n\r\np&ss\r\n")
-      && eqslBody.contains("name=\"Filename\"; filename=\"solidcopy.adi\"") && !eqslBody.contains("APP_EQSL_QTH_NICKNAME"),
+      && eqslBody.contains("name=\"Filename\"; filename=\"clearcopy.adi\"") && !eqslBody.contains("APP_EQSL_QTH_NICKNAME"),
       "eQSL: a file upload with the login and an .adi file")
 
 // Both through the shared loop: marked in their own fields, a pause of

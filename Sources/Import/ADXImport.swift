@@ -53,7 +53,7 @@ enum ADXImport {
     static func records(in data: Data) throws -> [[String: String]] {
         for marker in ["<!DOCTYPE", "<!doctype", "<!ENTITY", "<!entity"] where data.range(of: Data(marker.utf8)) != nil {
             throw DatabaseError(message: "This ADX file declares a DOCTYPE, which ADX files never need, so "
-                                + "Solid Copy won't read it.")
+                                + "Clearcopy won't read it.")
         }
         let parser = XMLParser(data: data)
         parser.shouldResolveExternalEntities = false

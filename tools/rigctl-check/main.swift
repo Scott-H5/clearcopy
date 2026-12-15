@@ -4,7 +4,7 @@
 // WSJT-X will use it: hamlib's own rigctl, as "Hamlib NET
 // rigctl" (-m 2), connects to it and asks and sets things. Behind the
 // server is a pretend radio, so no radio is needed and nothing is sent to
-// one. It listens on port 45332, not 4532, so a Solid Copy that's open
+// one. It listens on port 45332, not 4532, so a Clearcopy that's open
 // and sharing the radio isn't disturbed.
 //
 // Needs hamlib's rigctl (brew install hamlib); without it, the rigctl
@@ -106,7 +106,7 @@ MainActor.assumeIsolated {
     server.answer("\\dump_state") { said = $0 }
     check(said?.hasPrefix("1\n2037\n0\n") == true && said?.hasSuffix("done\n") == true
           && said?.contains("ptt_type=0x1") == true,
-          "\\dump_state: protocol 1, the radio's model, PTT through Solid Copy, ends in done")
+          "\\dump_state: protocol 1, the radio's model, PTT through Clearcopy, ends in done")
     server.answer("\\get_freq") { said = $0 }
     check(said == "7025300\n", "a long name (\\get_freq) is understood")
     server.answer("T 1") { said = $0 }
@@ -253,7 +253,7 @@ MainActor.assumeIsolated {
 
     // Transmitting, with "Let them transmit" on.
     // Turned on with a program already connected: it may key at once, no
-    // reconnecting (\dump_state always offers PTT; Solid Copy decides).
+    // reconnecting (\dump_state always offers PTT; Clearcopy decides).
     server.allowTransmit = true
     let programA = ObjectIdentifier(PretendRadio.self), programB = ObjectIdentifier(RigctlServer.self)
     radio.sent = []
@@ -264,7 +264,7 @@ MainActor.assumeIsolated {
     server.answer("T 1", from: programA) { said = $0 }
     check(wait(2) { said == "RPRT 0\n" } && radio.sent == ["T 1"] && server.isTransmitting,
           "a program keys the radio: T 1 sent: \(said ?? "nil"), sent \(radio.sent), reading \(radio.reading != nil)")
-    check(transmitSaid == ["A program is transmitting through Solid Copy."], "its first transmission is said")
+    check(transmitSaid == ["A program is transmitting through Clearcopy."], "its first transmission is said")
     server.answer("t") { said = $0 }
     check(said == "1\n", "t says transmitting")
     // WSJT-X re-sends the frequency and mode while transmitting: nothing is
@@ -292,8 +292,8 @@ MainActor.assumeIsolated {
     radio.sent = []
     server.answer("T 1", from: programA) { _ in }
     check(wait(3) { radio.sent == ["T 1", "T 0"] } && !server.isTransmitting
-          && transmitSaid.last?.contains("Solid Copy's limit") == true,
-          "after the time limit, Solid Copy unkeys and says so: \(transmitSaid.last ?? "")")
+          && transmitSaid.last?.contains("Clearcopy's limit") == true,
+          "after the time limit, Clearcopy unkeys and says so: \(transmitSaid.last ?? "")")
     server.transmitLimit = 300
 
     // Turning Let them transmit off while transmitting unkeys.
@@ -311,9 +311,9 @@ MainActor.assumeIsolated {
     server.answer("T 1", from: programA) { _ in }
     _ = wait(2) { server.isTransmitting }
     server.unkeyNow()
-    check(radio.receivedNow == 1 && !server.isTransmitting, "quitting while transmitting: unkeyed before Solid Copy goes")
+    check(radio.receivedNow == 1 && !server.isTransmitting, "quitting while transmitting: unkeyed before Clearcopy goes")
 
-    // hamlib's rigctl keys the radio, then goes: Solid Copy unkeys.
+    // hamlib's rigctl keys the radio, then goes: Clearcopy unkeys.
     radio.sent = []
     result = run(rigctl, ["-m", "2", "-r", address, "T", "1", "t"])
     // (rigctl may choose a VFO first, so only the transmit commands count.)

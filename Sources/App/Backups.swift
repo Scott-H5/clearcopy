@@ -2,7 +2,7 @@
 //
 // Copies of the log in a second folder you choose (Settings > Backups),
 // such as one in iCloud Drive (BackupCopy.swift does the copying):
-//   - when Solid Copy opens: the backup it has just made beside the log;
+//   - when Clearcopy opens: the backup it has just made beside the log;
 //   - when it quits, if the log changed: a fresh backup, so the day's
 //     contacts are safe even if the Mac isn't opened again;
 //   - File > Back Up Now (no shortcut), whenever you like.
@@ -23,7 +23,7 @@ extension AppDelegate {
         let problem = Settings.backupProblem
         if !problem.isEmpty {
             Speaker.Cue.warning.play()
-            Speaker.announce("When Solid Copy last quit: " + problem)
+            Speaker.announce("When Clearcopy last quit: " + problem)
             Settings.backupProblem = ""
         }
         if let backup = logbook.newestBackup { Backups.copy(backup, logbook: logbook) }

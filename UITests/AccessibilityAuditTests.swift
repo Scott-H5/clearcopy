@@ -1,12 +1,12 @@
 // AccessibilityAuditTests.swift
 //
-// Runs Apple's automatic accessibility audit on each of Solid Copy's
+// Runs Apple's automatic accessibility audit on each of Clearcopy's
 // screens: elements VoiceOver can't name, low colour contrast, controls
 // too small to hit, text that doesn't grow with the system text size, and
 // similar problems.
 //
 // How to run it:
-//   bash ~/dev/solid-copy/audit.sh
+//   bash ~/dev/clearcopy/audit.sh
 //
 // The test drives the app with keyboard shortcuts only, the way a
 // VoiceOver user would. It only opens and closes things: it never saves,

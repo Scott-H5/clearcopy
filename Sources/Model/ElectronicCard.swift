@@ -200,7 +200,7 @@ enum ElectronicCard {
 
     static let mostPixels = 1600
 
-    // Solid Copy's own picture, for anyone without one: a photo of a
+    // Clearcopy's own picture, for anyone without one: a photo of a
     // J-38, the U.S. Army Signal Corps straight key of World War II that
     // many hams still use. Lou Sander released it into the public domain
     // (Wikimedia Commons, File:J38TelegraphKey.jpg; docs/CREDITS.md), so
@@ -218,7 +218,7 @@ enum ElectronicCard {
                                         kCGImageSourceThumbnailMaxPixelSize: mostPixels]
         guard let image = CGImageSourceCreateWithURL(source as CFURL, nil),
               let picture = CGImageSourceCreateThumbnailAtIndex(image, 0, options as CFDictionary) else {
-            throw DatabaseError(message: "\(source.lastPathComponent) isn't a picture Solid Copy can read.")
+            throw DatabaseError(message: "\(source.lastPathComponent) isn't a picture Clearcopy can read.")
         }
         let data = NSMutableData()
         guard let out = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else {
@@ -255,7 +255,7 @@ enum ElectronicCard {
 
         let data = NSMutableData()
         let info: [CFString: Any] = [kCGPDFContextTitle: title, kCGPDFContextAuthor: author,
-                                     kCGPDFContextCreator: "Solid Copy",
+                                     kCGPDFContextCreator: "Clearcopy",
                                      kCGPDFContextSubject: text(lines)]
         guard let consumer = CGDataConsumer(data: data),
               let context = CGContext(consumer: consumer, mediaBox: &box, info as CFDictionary) else { return Data() }

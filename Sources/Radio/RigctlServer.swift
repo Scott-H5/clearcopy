@@ -1,7 +1,7 @@
 // RigctlServer.swift
 //
 // Lets other programs (WSJT-X, anything with "Hamlib NET rigctl")
-// use the radio through Solid Copy, while you keep logging: Solid Copy
+// use the radio through Clearcopy, while you keep logging: Clearcopy
 // answers the network commands hamlib's rigctld would, at 127.0.0.1 port
 // 4532, and passes them to the radio through the built-in driver. So
 // there's no rigctld to run, and no switching drivers to share the radio.
@@ -17,7 +17,7 @@
 //   - only one program keys it at a time, and any "T 0" unkeys it;
 //   - the program that keyed it going (closing, crashing, a lost
 //     connection) unkeys it;
-//   - sharing turned off, the radio changed, or Solid Copy quitting unkeys
+//   - sharing turned off, the radio changed, or Clearcopy quitting unkeys
 //     it (at quit, waiting for the radio: unkeyNow);
 //   - after transmitLimit (5 minutes, longer than any digital-mode
 //     transmission a program makes in one go) it's unkeyed anyway, and
@@ -38,7 +38,7 @@
 //     s (split), t (transmitting), and sets with F, M, V, S, T.
 // Commands also have long names (\get_freq is f); both are understood.
 //
-// Questions are answered from the reading Solid Copy already has (it reads
+// Questions are answered from the reading Clearcopy already has (it reads
 // the radio every second), so a program polling quickly doesn't load the
 // radio's serial port.
 //
@@ -53,7 +53,7 @@
 // gap is refused. After 90 seconds the radio is really gone (switched
 // off, say), and the program is told so. Each gap is listed in Window >
 // Activity (onGap): when it starts, and how long it lasted. Changes go to the radio one at a time, through the
-// same queue as Solid Copy's own (RadioMonitor.change), and are read back,
+// same queue as Clearcopy's own (RadioMonitor.change), and are read back,
 // so the next question has the radio's real answer.
 
 import Foundation
@@ -96,10 +96,10 @@ final class RigctlServer {
     // radio.
     var onConnection: (Bool, Int) -> Void = { _, _ in }
     // Told about transmitting: what to say, and whether to speak it (the
-    // first transmission from a program, and every unkeying Solid Copy did
+    // first transmission from a program, and every unkeying Clearcopy did
     // itself) or only list it.
     var onTransmit: (String, Bool) -> Void = { _, _ in }
-    // Told about a command Solid Copy refused or didn't know, once per
+    // Told about a command Clearcopy refused or didn't know, once per
     // program and kind of command (not every poll): what to say, and
     // whether to speak it (a refused transmit) or only list it. For
     // finding out what a program wants that isn't here yet.
@@ -115,7 +115,7 @@ final class RigctlServer {
             unkey(saying: "Transmitting stopped: other programs may no longer transmit.")
         }
     }
-    // The longest one transmission may last before Solid Copy unkeys.
+    // The longest one transmission may last before Clearcopy unkeys.
     var transmitLimit: TimeInterval = 300
     // The program that keyed the radio, while it's transmitting.
     private var keyedBy: ObjectIdentifier?
@@ -160,7 +160,7 @@ final class RigctlServer {
         guard let lastGood else { return nil }
         if gapStart == nil {
             gapStart = lastGood.at
-            onGap("The radio is quiet: Solid Copy is covering for programs, for up to \(Int(gapAllowance)) seconds.")
+            onGap("The radio is quiet: Clearcopy is covering for programs, for up to \(Int(gapAllowance)) seconds.")
         }
         guard Date().timeIntervalSince(lastGood.at) < gapAllowance else {
             if !toldGone {
@@ -388,13 +388,13 @@ final class RigctlServer {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     let minutes = Int((self.transmitLimit / 60).rounded())
-                    self.unkey(saying: "Transmitting stopped after \(minutes) minutes, Solid Copy's limit.")
+                    self.unkey(saying: "Transmitting stopped after \(minutes) minutes, Clearcopy's limit.")
                 }
             }
             RunLoop.main.add(timer, forMode: .common)
             limitTimer = timer
             let first = announced.insert(client).inserted
-            if first { onTransmit("A program is transmitting through Solid Copy.", true) }
+            if first { onTransmit("A program is transmitting through Clearcopy.", true) }
             done(Self.ok)
         }
     }
@@ -410,7 +410,7 @@ final class RigctlServer {
         radio.send("T 0") { worked in done(worked ? Self.ok : Self.refused) }
     }
 
-    // Solid Copy unkeys the radio itself (a safeguard), and says why.
+    // Clearcopy unkeys the radio itself (a safeguard), and says why.
     private func unkey(saying why: String) {
         guard keyedBy != nil else { return }
         keyedBy = nil
@@ -436,8 +436,8 @@ final class RigctlServer {
         let transmit = words.first == "T" && words.count == 2 && words[1] != "0"
         let why: String
         switch reply.trimmingCharacters(in: .whitespacesAndNewlines) {
-        case "RPRT -4": why = "Solid Copy doesn't know that command"
-        case "RPRT -11": why = transmit ? "Let them transmit is off" : "Solid Copy can't do that"
+        case "RPRT -4": why = "Clearcopy doesn't know that command"
+        case "RPRT -11": why = transmit ? "Let them transmit is off" : "Clearcopy can't do that"
         case "RPRT -9": why = transmit ? "another program is transmitting, or the radio said no" : "the radio said no"
         case "RPRT -5": why = "the radio isn't answering"
         case "RPRT -1": why = "the value wasn't understood"
@@ -503,11 +503,11 @@ final class RigctlServer {
             "0x0", "0x0",                // levels
             "0x0", "0x0",                // parameters
             "vfo_ops=0x0",
-            // 1 (RIG_PTT_RIG): keying goes through Solid Copy. Always 1,
+            // 1 (RIG_PTT_RIG): keying goes through Clearcopy. Always 1,
             // even with Let them transmit off: a program reads this only
             // when it connects, and with 0 its hamlib refuses PTT itself
             // until it reconnects (found 20 November 2026). So
-            // Solid Copy refuses "T 1" itself instead, which follows the
+            // Clearcopy refuses "T 1" itself instead, which follows the
             // checkbox at once.
             "ptt_type=0x1",
             "targetable_vfo=0x0",
@@ -515,7 +515,7 @@ final class RigctlServer {
             "has_set_conf=0", "has_get_conf=0", "has_power2mW=0", "has_mW2power=0",
             "timeout=0",
             "rig_model=\(radio.model)",
-            "rigctld_version=Solid Copy \(version)",
+            "rigctld_version=Clearcopy \(version)",
             "done",
         ]
         return lines.joined(separator: "\n") + "\n"

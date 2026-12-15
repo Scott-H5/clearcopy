@@ -7,7 +7,7 @@
 // How QRZ's FETCH works (its Logbook API Developer Guide, last updated 7
 // March 2025, read 17 November 2026):
 //   - The same address and form as uploading: KEY, ACTION=FETCH, and
-//     OPTION, a comma-separated list. Solid Copy sends
+//     OPTION, a comma-separated list. Clearcopy sends
 //     STATUS:CONFIRMED,MAX:250,AFTERLOGID:<n>: only confirmed contacts,
 //     250 at a time, from log ID n on.
 //   - The answer: RESULT=OK&COUNT=...&LOGIDS=...&ADIF=<the records>. With
@@ -15,7 +15,7 @@
 //     APP_QRZLOG_LOGID plus one, until fewer come (QRZ's own advice).
 //   - It needs a QRZ subscription, like uploading.
 // The guide doesn't name the field that says a record is confirmed. As
-// Solid Copy asks for confirmed records only, every record that comes is
+// Clearcopy asks for confirmed records only, every record that comes is
 // taken as confirmed, unless it carries APP_QRZLOG_STATUS with something
 // other than C (what other loggers read). The date is APP_QRZLOG_QSLDATE
 // if QRZ sends one; with none, a date already in the log is kept.

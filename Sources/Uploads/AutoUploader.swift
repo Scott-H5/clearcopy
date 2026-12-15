@@ -7,7 +7,7 @@
 // (LogInfo.autoUpload: chosen in New Log, or QSL > Upload This Log
 // Automatically), and a test log never uploads.
 //
-// Only contacts logged on the form while Solid Copy is open are sent this
+// Only contacts logged on the form while Clearcopy is open are sent this
 // way, never your older ones (an import of thousands shouldn't go up
 // without asking; QSL > Upload or Sync sends those). Each new contact
 // waits; every new one restarts the wait, so a run of contacts goes up
@@ -31,7 +31,7 @@ import AppKit
 final class AutoUploader {
     static let shared = AutoUploader()
 
-    // Set at launch; contacts left waiting when Solid Copy last quit are
+    // Set at launch; contacts left waiting when Clearcopy last quit are
     // picked up then.
     var logbook: Logbook? {
         didSet { if logbook != nil, oldValue == nil { resumeSaved() } }
@@ -78,7 +78,7 @@ final class AutoUploader {
         }
     }
 
-    // What was waiting when Solid Copy last quit, sent soon. A service
+    // What was waiting when Clearcopy last quit, sent soon. A service
     // turned back to By hand since then gets nothing (run checks again).
     // IDs that aren't contacts any more simply match nothing.
     private func resumeSaved() {

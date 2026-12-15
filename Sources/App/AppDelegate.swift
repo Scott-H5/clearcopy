@@ -46,14 +46,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // item unless told not to, and Window has one already (MainMenu.swift).
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.register(defaults: ["NSFullScreenMenuItemEverywhere": false])
+        // Before anything reads the logs or the lookup lists (see LogList.swift).
+        LogList.moveOldFolderIfNeeded()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Settings.registerDefaults()
-        // Checking for a newer Solid Copy (Updates.swift), daily if allowed.
+        // Checking for a newer Clearcopy (Updates.swift), daily if allowed.
         Updates.shared.start()
 
-        // The log in use when Solid Copy last quit (LogList.swift). If it
+        // The log in use when Clearcopy last quit (LogList.swift). If it
         // won't open, the main log is tried before giving up, so a broken
         // test log can't lock you out of your real one.
         var opened = try? Logbook.open(LogList.current)
@@ -68,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Without its log the app can't do anything useful, and
             // carrying on could make things worse, so say why and quit.
             let alert = NSAlert()
-            alert.messageText = "Solid Copy couldn't open its log."
+            alert.messageText = "Clearcopy couldn't open its log."
             alert.informativeText = error.localizedDescription
             alert.addButton(withTitle: "Quit")
             alert.runModal()
@@ -197,7 +199,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Creating the window with the view controller also builds the
         // form's fields.
         let window = NSWindow(contentViewController: logEntry)
-        window.title = "Solid Copy"
+        window.title = "Clearcopy"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 980, height: 820))
         // Small enough for any screen: shorter than its contents, the
@@ -220,12 +222,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Profiles
 
-    // "Solid Copy, Main log, Portable": VoiceOver reads the title when you
+    // "Clearcopy, Main log, Portable": VoiceOver reads the title when you
     // come to the window, so the profile in use is always findable.
-    // With the log in use too ("Solid Copy, Contest practice (test log),
+    // With the log in use too ("Clearcopy, Contest practice (test log),
     // Home"), so which log you're in is always findable (CLAUDE.md #12).
     func updateTitle() {
-        window?.title = "Solid Copy, \(logbook?.info.title ?? "Main log"), \(Settings.currentProfile.name)"
+        window?.title = "Clearcopy, \(logbook?.info.title ?? "Main log"), \(Settings.currentProfile.name)"
     }
 
     private func fillProfileMenu() {
@@ -488,7 +490,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // Stops the radio check, so the radio's port is let go.
     func applicationWillTerminate(_ notification: Notification) {
-        // A program transmitting through Solid Copy: back to receive first,
+        // A program transmitting through Clearcopy: back to receive first,
         // waiting for the radio, so it's never left on the air.
         RigctlServer.shared.unkeyNow()
         RadioMonitor.shared.stop()
@@ -504,7 +506,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindow?.showTab(number: 2)
     }
 
-    // Solid Copy > Settings… (Command-comma).
+    // Clearcopy > Settings… (Command-comma).
     @objc func showSettings(_ sender: Any?) {
         if settingsWindow == nil {
             settingsWindow = SettingsWindowController()
@@ -514,14 +516,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindow?.show()
     }
 
-    // Help > Solid Copy Help (Command-?): the Read Me inside the app
+    // Help > Clearcopy Help (Command-?): the Read Me inside the app
     // (made from README.md by tools/make-readme-html.sh), in your web
     // browser, where VoiceOver can move by heading. It's in the app, so
     // it needs no internet.
     @objc func showHelp(_ sender: Any?) {
-        guard let url = Bundle.main.url(forResource: "Solid Copy Read Me", withExtension: "html") else {
+        guard let url = Bundle.main.url(forResource: "Clearcopy Read Me", withExtension: "html") else {
             NSSound.beep()
-            return Speaker.announce("The Read Me is missing from this copy of Solid Copy. Help > Solid Copy on "
+            return Speaker.announce("The Read Me is missing from this copy of Clearcopy. Help > Clearcopy on "
                                     + "GitHub has it online.")
         }
         if !NSWorkspace.shared.open(url) {
@@ -530,10 +532,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // Help > Solid Copy on GitHub: the project's page, with the latest
+    // Help > Clearcopy on GitHub: the project's page, with the latest
     // Read Me and downloads.
     @objc func showWebsite(_ sender: Any?) {
-        NSWorkspace.shared.open(URL(string: "https://github.com/Scott-H5/solid-copy")!)
+        NSWorkspace.shared.open(URL(string: "https://github.com/Scott-H5/clearcopy")!)
     }
 
     // Settings > Radio, "Share the radio with other programs", with the
@@ -552,12 +554,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // else shows it.
         RigctlServer.shared.onConnection = { connected, count in
             let text = connected
-                ? "A program connected to the radio through Solid Copy" + (count > 1 ? ", \(count) now." : ".")
+                ? "A program connected to the radio through Clearcopy" + (count > 1 ? ", \(count) now." : ".")
                 : "A program disconnected from the radio" + (count > 0 ? ", \(count) still connected." : ".")
             Activity.shared.record("Radio", "Sharing", ok: true, latest: text)
             Speaker.announce(text)
         }
-        // Transmitting: each time Solid Copy unkeys the radio itself (a
+        // Transmitting: each time Clearcopy unkeys the radio itself (a
         // safeguard), and a program's first transmission, are said.
         RigctlServer.shared.onTransmit = { text, speak in
             Activity.shared.record("Radio", "Transmitting", ok: true, latest: text)
@@ -565,7 +567,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Gaps in the radio's answers that programs were covered for.
         RigctlServer.shared.onGap = { text in Activity.shared.record("Radio", "Sharing", ok: true, latest: text) }
-        // Commands a program sent that Solid Copy refused or didn't know:
+        // Commands a program sent that Clearcopy refused or didn't know:
         // listed (with the command), and a refused transmit said.
         RigctlServer.shared.onRefused = { text, speak in
             Activity.shared.record("Radio", "Sharing", ok: false, latest: text)
@@ -609,13 +611,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // Closing the logging window doesn't quit: it's easy to close by
     // mistake (Command-W in the wrong window), and quitting would drop
-    // what's in the form. Command-0, or clicking Solid Copy in the Dock,
+    // what's in the form. Command-0, or clicking Clearcopy in the Dock,
     // brings it back. Command-Q quits.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }
 
-    // Clicking Solid Copy in the Dock with no window open.
+    // Clicking Clearcopy in the Dock with no window open.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag { showLoggingWindow(nil) }
         return true
@@ -675,7 +677,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let incoming = WSJTXLogging.contacts(from: adif, station: Settings.currentProfile.station)
         guard !incoming.isEmpty else {
             return Activity.shared.record("WSJT-X", "Logging", ok: false,
-                                          latest: "WSJT-X sent a logged contact Solid Copy couldn't read.")
+                                          latest: "WSJT-X sent a logged contact Clearcopy couldn't read.")
         }
         do {
             let (added, skipped) = try logbook.importContacts(incoming)
@@ -777,7 +779,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // Window > Next Window (Command-backtick) and Previous Window
-    // (Shift-Command-backtick): around Solid Copy's open windows, in the
+    // (Shift-Command-backtick): around Clearcopy's open windows, in the
     // order they were opened, so the order never changes under you.
     // macOS usually does this itself; doing it here makes it certain,
     // and puts it in the menu where VoiceOver can find it.

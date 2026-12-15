@@ -2,7 +2,7 @@
 //
 // Checks copying backups to a second folder (BackupCopy.swift), in a
 // temporary folder, with nothing of yours touched:
-//   - the log backup arrives complete, named "Solid Copy log <date>.sqlite";
+//   - the log backup arrives complete, named "Clearcopy log <date>.sqlite";
 //   - only the newest 20 are kept there, and nothing else is removed;
 //   - no half-written file is left;
 //   - scanned cards are copied once, again only if changed, never deleted.
@@ -28,7 +28,7 @@ write("log one", first)
 write("card A", cards.appendingPathComponent("A.jpg"))
 write("mine", target.appendingPathComponent("my notes.txt"))
 var result = try! BackupCopy.copy(first, cards: cards, to: target)
-check(result == BackupCopy.Result(logFile: "Solid Copy log 2026-11-16 120000Z.sqlite", cardsCopied: 1),
+check(result == BackupCopy.Result(logFile: "Clearcopy log 2026-11-16 120000Z.sqlite", cardsCopied: 1),
       "the backup and a new card copied: \(result)")
 check((try? String(contentsOf: target.appendingPathComponent(result.logFile), encoding: .utf8)) == "log one",
       "the copy is complete")
@@ -57,7 +57,7 @@ for day in 1...25 {
 }
 let logs = names(target).filter { $0.hasPrefix(BackupCopy.prefix) }
 check(logs.count == 20, "the newest 20 kept: \(logs.count)")
-check(logs.last == "Solid Copy log 2026-11-16 120000Z.sqlite" && logs.first == "Solid Copy log 2026-10-07 120000Z.sqlite",
+check(logs.last == "Clearcopy log 2026-11-16 120000Z.sqlite" && logs.first == "Clearcopy log 2026-10-07 120000Z.sqlite",
       "the oldest went first")
 check(names(target).contains("my notes.txt"), "other files in the folder are left alone")
 

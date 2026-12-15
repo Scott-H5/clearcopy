@@ -1,27 +1,27 @@
 // swift-tools-version:5.9
 // Package.swift
 //
-// The portable core of Solid Copy: the log, ADIF, contests, awards, band
+// The portable core of Clearcopy: the log, ADIF, contests, awards, band
 // plans, lookups, uploads and the radio's own commands. It builds with
 // Swift on the Mac and on Linux (Ubuntu), with no Apple windows.
 //
 // The Mac app still builds from project.yml with Xcode. A file joins this
 // list only when it no longer needs Apple-only parts (AppKit, Network,
-// CryptoKit, Darwin sockets). Build notes: Linux/SolidCopyGTK/README.md.
+// CryptoKit, Darwin sockets). Build notes: Linux/ClearcopyGTK/README.md.
 
 import PackageDescription
 
 let package = Package(
-    name: "SolidCopyCore",
+    name: "ClearcopyCore",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "SolidCopyCore", targets: ["SolidCopyCore"]),
+        .library(name: "ClearcopyCore", targets: ["ClearcopyCore"]),
     ],
     targets: [
         // Linux only: the system's SQLite, through Linux/CSQLite (apt: libsqlite3-dev).
         .systemLibrary(name: "CSQLite", path: "Linux/CSQLite"),
         .target(
-            name: "SolidCopyCore",
+            name: "ClearcopyCore",
             dependencies: [
                 .target(name: "CSQLite", condition: .when(platforms: [.linux])),
             ],

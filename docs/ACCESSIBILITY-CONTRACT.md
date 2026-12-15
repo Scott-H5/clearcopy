@@ -1,6 +1,6 @@
-# Solid Copy: Accessibility Contract
+# Clearcopy: Accessibility Contract
 
-These are the promises Solid Copy makes to everyone who uses it:
+These are the promises Clearcopy makes to everyone who uses it:
 someone using VoiceOver and the keyboard, someone with low vision who
 zooms or uses larger text, and someone fully sighted. VoiceOver comes
 first, but the app has to work equally well for all three. Each
@@ -74,10 +74,10 @@ it's scheduled for.
     reconnects by itself, whatever order things are started in, and its
     state is spoken once when it changes ("Radio not answering",
     "Radio connected, 14.060 megahertz, CW"). It never needs a restart of
-    Solid Copy or a dialog dismissed. *Done (RadioMonitor.swift), naming the
+    Clearcopy or a dialog dismissed. *Done (RadioMonitor.swift), naming the
     radio: "Kenwood TS-590SG connected, 7.025 megahertz, CW", "… off or
     unplugged", "… not answering", "… connection not running". Trouble
-    is said once, not again each time Solid Copy tries the radio, until
+    is said once, not again each time Clearcopy tries the radio, until
     it connects or its port goes.
     Switching radios (Control-Command-1, 2…, or the radio pop-up, whose
     label is the radio and its reading) says the new radio's name and
@@ -177,7 +177,7 @@ it's scheduled for.
     in, Tab goes round the section and back to the list, Command-1 to 5
     go straight to a section's first control (Command-1 to 7). *Done.*
 27. **The profile in use is always findable.** The window title is
-    "Solid Copy, Portable" (VoiceOver reads it on arrival); the Profile
+    "Clearcopy, Portable" (VoiceOver reads it on arrival); the Profile
     menu ticks it; Option-Command-1 to 9 switch, and the new profile's
     name is spoken. Switching changes the form at once without moving
     focus or losing what's typed in fields both profiles share. *Done.*
@@ -220,7 +220,7 @@ it's scheduled for.
 
 30. **Closing a window by mistake loses nothing.** Closing the logging
     window hides it instead of quitting; Command-0 (Window > Logging
-    Window), or clicking Solid Copy in the Dock, brings it back as it was,
+    Window), or clicking Clearcopy in the Dock, brings it back as it was,
     with focus in Callsign. Command-Q quits. Command-backtick and
     Shift-Command-backtick move between the logging window and Settings,
     and are in the Window menu. *Done (AppDelegate.swift).*
@@ -300,7 +300,7 @@ it's scheduled for.
     LogEntryViewController+Keys.swift).*
 
 37. **You always know which log is open, and switching loses nothing.**
-    The window title names the log ("Solid Copy, Contest practice (test
+    The window title names the log ("Clearcopy, Contest practice (test
     log), Home"), and switching says it with its count ("Contest
     practice (test log) open, 12 contacts. Nothing in it is uploaded.").
     File > Open Log lists every log with the open one ticked. Switching

@@ -30,8 +30,8 @@ enum MainMenu {
 
     // The menu named after the app: About, updates, Settings, Hide, Quit.
     private static func appMenu(appDelegate: AppDelegate) -> NSMenu {
-        let menu = NSMenu(title: "Solid Copy")
-        menu.addItem(withTitle: "About Solid Copy",
+        let menu = NSMenu(title: "Clearcopy")
+        menu.addItem(withTitle: "About Clearcopy",
                      action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
                      keyEquivalent: "")
         // Updates (Updates.swift), where Mac apps keep them. No shortcuts.
@@ -44,9 +44,9 @@ enum MainMenu {
                                     action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
         settings.target = appDelegate
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Hide Solid Copy",
+        menu.addItem(withTitle: "Hide Clearcopy",
                      action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        menu.addItem(withTitle: "Quit Solid Copy",
+        menu.addItem(withTitle: "Quit Clearcopy",
                      action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return menu
     }
@@ -362,7 +362,7 @@ enum MainMenu {
         let previous = menu.addItem(withTitle: "Previous Window",
                                     action: #selector(AppDelegate.previousWindow(_:)), keyEquivalent: "~")
         for item in [logging, next, previous] { item.target = appDelegate }
-        // macOS lists the open windows (Solid Copy, Settings) after these.
+        // macOS lists the open windows (Clearcopy, Settings) after these.
         menu.addItem(.separator())
         NSApp.windowsMenu = menu
         return menu
@@ -375,9 +375,9 @@ enum MainMenu {
     private static func helpMenu(appDelegate: AppDelegate) -> NSMenu {
         let menu = NSMenu(title: "Help")
         // Command-? (Shift-Command-slash), the Mac's usual Help shortcut.
-        menu.addItem(withTitle: "Solid Copy Help", action: #selector(AppDelegate.showHelp(_:)),
+        menu.addItem(withTitle: "Clearcopy Help", action: #selector(AppDelegate.showHelp(_:)),
                      keyEquivalent: "?").target = appDelegate
-        menu.addItem(withTitle: "Solid Copy on GitHub", action: #selector(AppDelegate.showWebsite(_:)),
+        menu.addItem(withTitle: "Clearcopy on GitHub", action: #selector(AppDelegate.showWebsite(_:)),
                      keyEquivalent: "").target = appDelegate
         NSApp.helpMenu = menu
         return menu

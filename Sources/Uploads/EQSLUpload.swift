@@ -18,7 +18,7 @@
 //     D=17 Bad record: Duplicate", "Warning: ... Bad Mode: XYZ",
 //     "Error: No match on eQSL_User/eQSL_Pswd" and so on. "Caution:" and
 //     "Information:" lines don't matter for whether it was added.
-//   - eQSL states no rate limit. Solid Copy waits a second between
+//   - eQSL states no rate limit. Clearcopy waits a second between
 //     contacts anyway, to be gentle with a free service.
 // The card's message is QSLMSG; Notes and Comment never go (LogExport
 // leaves Notes out, and eQSL keeps Comment private anyway).
@@ -59,7 +59,7 @@ enum EQSLUpload {
         }, progress: progress)
     }
 
-    // The ADIF file for one contact: a header naming Solid Copy, then the
+    // The ADIF file for one contact: a header naming Clearcopy, then the
     // record, with the QTH Nickname if you set one.
     static func file(for qso: QSO, nickname: String) -> String {
         var record = LogExport.adifRecord(qso)
@@ -67,16 +67,16 @@ enum EQSLUpload {
         if !nick.isEmpty, record.hasSuffix("<EOR>") {
             record = String(record.dropLast(5)) + "<APP_EQSL_QTH_NICKNAME:\(nick.utf8.count)>\(nick) <EOR>"
         }
-        return "Solid Copy upload\n<PROGRAMID:10>Solid Copy <EOH>\n\(record)\n"
+        return "Clearcopy upload\n<PROGRAMID:9>Clearcopy <EOH>\n\(record)\n"
     }
 
     static func request(for qso: QSO, user: String, password: String, nickname: String) -> URLRequest {
-        let boundary = "SolidCopy-\(UUID().uuidString)"
+        let boundary = "Clearcopy-\(UUID().uuidString)"
         var body = ""
         for (name, value) in [("EQSL_USER", user), ("EQSL_PSWD", password)] {
             body += "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n"
         }
-        body += "--\(boundary)\r\nContent-Disposition: form-data; name=\"Filename\"; filename=\"solidcopy.adi\"\r\n"
+        body += "--\(boundary)\r\nContent-Disposition: form-data; name=\"Filename\"; filename=\"clearcopy.adi\"\r\n"
             + "Content-Type: text/plain; charset=utf-8\r\n\r\n\(file(for: qso, nickname: nickname))\r\n--\(boundary)--\r\n"
         var request = URLRequest(url: endpoint, timeoutInterval: 30)
         request.httpMethod = "POST"

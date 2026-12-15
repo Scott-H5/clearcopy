@@ -1,6 +1,6 @@
 // SettingsWindowController.swift
 //
-// The Settings window (Solid Copy > Settings…, Command-comma), laid out
+// The Settings window (Clearcopy > Settings…, Command-comma), laid out
 // like System Settings: a list of sections down the left (the sidebar),
 // and the chosen section on the right, in an area that scrolls when it's
 // taller than the window. Command-1 to Command-9 go to a section, with
@@ -146,7 +146,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
         let heading = NSTextField(labelWithString: "DX cluster")
         heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize + 1)
         let note = NSTextField(wrappingLabelWithString:
-            "A DX cluster passes on spots from hams everywhere, thousands an hour. Solid Copy logs in with the "
+            "A DX cluster passes on spots from hams everywhere, thousands an hour. Clearcopy logs in with the "
             + "callsign in the profile in use, only while the Spots window is open. Each spot says its country "
             + "and whether you need it: a new country, or a new band or mode for one.")
         note.preferredMaxLayoutWidth = 520
@@ -726,7 +726,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
     // The Speech section: a pop-up for each kind of message, and what the
     // other speech keys do.
     private func buildSpeech() -> NSView {
-        let heading = NSTextField(labelWithString: "What Solid Copy says")
+        let heading = NSTextField(labelWithString: "What Clearcopy says")
         heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize + 1)
         let note = NSTextField(wrappingLabelWithString:
             "For messages that come often and can talk over a contact you're copying. "
@@ -757,7 +757,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
         let soundsHeading = NSTextField(labelWithString: "Sounds")
         soundsHeading.font = .boldSystemFont(ofSize: NSFont.systemFontSize + 1)
         let soundsNote = NSTextField(wrappingLabelWithString:
-            "Solid Copy's own sounds, for the moments that should stand out: a dupe, and a call you need (a new "
+            "Clearcopy's own sounds, for the moments that should stand out: a dupe, and a call you need (a new "
             + "country, band or mode, typed on the form or spotted on the DX cluster). They play whatever the levels "
             + "above say, so you hear them even in Quiet Mode. Choosing one plays it.")
         soundsNote.preferredMaxLayoutWidth = 520
@@ -864,7 +864,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
         // managers). Tried 16 November 2026: macOS offers nothing from the
         // Passwords app here, as it only offers a site's password to an
         // app the site names (an "associated domain"), and qrz.com and
-        // arrl.org don't name Solid Copy. Copy and paste from Passwords.
+        // arrl.org don't name Clearcopy. Copy and paste from Passwords.
         usernameField.contentType = .username
         passwordField.contentType = .password
 

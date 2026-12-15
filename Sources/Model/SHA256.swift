@@ -1,6 +1,6 @@
 // SHA256.swift
 //
-// SHA-256, the fingerprint Solid Copy uses to tell whether one of its own
+// SHA-256, the fingerprint Clearcopy uses to tell whether one of its own
 // files is still the version it wrote (the band plan and contest files).
 //
 // Why write it here instead of using Apple's CryptoKit? CryptoKit only

@@ -1,4 +1,4 @@
-# How Solid Copy Works
+# How Clearcopy Works
 
 A guide to the code for someone new to programming. It explains what
 each file does and why, and has recipes for common changes.
@@ -141,12 +141,12 @@ each file does and why, and has recipes for common changes.
     how it numbers its AGC) and which model an ID answer means
     (`identify`). Kept apart so `tools/radio-check` can test it with
     canned answers.
-  - `RigctlServer.swift`: the other way round: Solid Copy answering
+  - `RigctlServer.swift`: the other way round: Clearcopy answering
     rigctld's network commands at 127.0.0.1 port 4532, so WSJT-X
     can use the radio through the built-in driver (Settings >
     Radio, "Share the radio with other programs"; "Let them transmit"
     adds PTT, with the safeguards listed in its comments). Questions are answered
-    from the reading Solid Copy already has; changes go through
+    from the reading Clearcopy already has; changes go through
     RadioMonitor's queue. The comments show the protocol, recorded
     between hamlib's own rigctl and rigctld. It only knows the small
     RigctlRadio interface, so `tools/check-rigctl.sh` tests it with a
@@ -215,7 +215,7 @@ each file does and why, and has recipes for common changes.
     because the field speaks its own name. It draws its text itself,
     because an ordinary text label stays visible to VoiceOver.
 - `macOS`: the app's settings for macOS (`Info.plist`) and its
-  permissions (`SolidCopy.entitlements`).
+  permissions (`Clearcopy.entitlements`).
 - `project.yml`: describes the app for XcodeGen, which creates the Xcode
   project. Edit this, not the Xcode project.
 - `build.sh`: builds and installs the app.
@@ -246,8 +246,8 @@ each file does and why, and has recipes for common changes.
 
 ## Where the log is kept
 
-Solid Copy is sandboxed, so its files are in its own container folder:
-`~/Library/Containers/io.github.scott-h5.solidcopy/Data/Library/Application Support/Solid Copy/`.
+Clearcopy is sandboxed, so its files are in its own container folder:
+`~/Library/Containers/io.github.scott-h5.solidcopy/Data/Library/Application Support/Clearcopy/`.
 It holds `Logbook.sqlite` (the main log) and its `Backups` and `QSL
 Cards` folders. File > Show Log in Finder opens the folder of the log in
 use. Terminal usually can't read inside containers (macOS protects app
@@ -350,7 +350,7 @@ observer, cleared by each backup); at quit, if the log changed, it makes a fresh
 backup and copies it straight through (the app is ending, so no
 background task); File > Back Up Now does both and says how it went.
 `BackupCopy.swift` does the file work: the log goes in as
-"Solid Copy log <date>.sqlite" by way of a ".partial" file moved into
+"Clearcopy log <date>.sqlite" by way of a ".partial" file moved into
 place, so a cut-short copy never looks complete; all but the newest 20
 logs are removed (never other files); cards are copied when new or a
 different size, and never deleted. A problem at quit is kept in
@@ -531,7 +531,7 @@ listener at launch if Settings says all the time (and the decodes
 window then leaves it running when it closes), and `listenerChanged`
 looks at each new decode while the window is closed: a call to you, or
 a needed station (once per call and band an hour), made into one alert
-per batch, which `sayOrNotify` speaks with Solid Copy in front or posts
+per batch, which `sayOrNotify` speaks with Clearcopy in front or posts
 as a notification otherwise.
 
 ## Spots
@@ -597,7 +597,7 @@ VoiceOver reads a PDF across the page, so two columns would interleave.
 Each block is measured with `NSLayoutManager`, the same layout that
 draws it, then shrunk or the page made taller so nothing is cut off.
 The picture is made ready once, when chosen (`preparedPicture`: at most
-1600 pixels, JPEG, kept as Application Support/Solid Copy/Card
+1600 pixels, JPEG, kept as Application Support/Clearcopy/Card
 Picture.jpg). `ElectronicCard.builtInPicture` is the public-domain J-38
 photo bundled from `macOS/J38Key.jpg` (where it's from:
 `docs/CREDITS.md`; any file in `macOS/` but the plist and entitlements
@@ -608,7 +608,7 @@ Its settings are `Settings.card…` and
 `Sources/Settings/QSLCardSettingsViewController.swift`, which reuses
 `ChoiceListViewController` for the field list.
 
-## Solid Copy's own sounds
+## Clearcopy's own sounds
 
 `Sources/Accessibility/Tone.swift` makes short sounds as it runs: a WAV
 file built in memory and played with `NSSound`, so there are no sound
@@ -646,11 +646,11 @@ next time, so only newer confirmations come.
 network: which contacts to send, the form posted for one contact
 (`KEY`, `ACTION=INSERT`, `ADIF`, every character but letters, digits and
 `-._~` percent-encoded), the ADIF record (`LogExport.adifRecord`: no
-header, no Notes, none of Solid Copy's `app_` fields), and reading QRZ's
+header, no Notes, none of Clearcopy's `app_` fields), and reading QRZ's
 answer (`RESULT=OK`, `FAIL` with a `REASON`, a duplicate, `AUTH`).
 `OneByOneUpload.swift` is the loop QRZ Logbook, Club Log and eQSL share:
 it posts one contact at a time with `URLSession`, named in the
-User-Agent ("SolidCopy/<version>"), waits between contacts if the
+User-Agent ("Clearcopy/<version>"), waits between contacts if the
 service asks (Club Log: 60 a minute), stops on the first sign the rest
 would fail (no internet, an error page, a login problem), and marks what
 the service has with `Logbook.change` and `UploadService.mark`. Each
@@ -675,7 +675,7 @@ confirmations are fetched each time, since a new one can be for an old
 contact.
 
 `AutoUploader.swift` keeps, for each service set to upload by itself, the
-contacts logged on the form since Solid Copy opened (the form tells it,
+contacts logged on the form since Clearcopy opened (the form tells it,
 through `LogEntryViewController.onLogged`), and a timer: each new contact
 restarts it (30 seconds, or 5 minutes). When it fires it takes the
 latest copies of those contacts, leaves out any uploaded or deleted
@@ -695,7 +695,7 @@ uploads work.
 `Sources/Activity/Activity.swift` keeps a list of each LoTW, QRZ Logbook,
 Club Log and eQSL sync or upload, by hand or automatic: what it was for,
 its latest step, and whether it ended Done or Problem. It is held only
-while Solid Copy is open (not saved), newest first, capped at 200.
+while Clearcopy is open (not saved), newest first, capped at 200.
 `Activity.track(service, what, work, finish:)` wraps a run: the upload
 and sync paths in UploadCommands.swift and AutoUploader.swift call it,
 so new services only need wrapping, not new bookkeeping.
@@ -768,7 +768,7 @@ disabled placeholder for its own features (Writing Tools, Services).
 Arrow keys skip it, but it made VO-Down stick on the first item. The log's
 menu turns this off (`allowsContextMenuPlugIns` and
 `automaticallyInsertsWritingToolsItems`). Do the same for every shortcut
-menu in Solid Copy.
+menu in Clearcopy.
 
 ## Tools for checking accessibility
 
@@ -830,12 +830,12 @@ lower-case letter means Command plus that letter.
 
 ## How the radio is read
 
-1. When Solid Copy opens, or you switch radios, `RadioMonitor` takes the
+1. When Clearcopy opens, or you switch radios, `RadioMonitor` takes the
    radio in use (`Settings.currentRadio`).
 2. With the built-in driver (the usual way for a Kenwood or Elecraft
    radio), it checks the radio's USB port is there. If not, the radio is
    "off or unplugged". If it is, `KenwoodClient` opens the port itself
-   (see "With the built-in driver" below). Solid Copy starts no helper
+   (see "With the built-in driver" below). Clearcopy starts no helper
    program.
 3. Every second, on a background queue, the radio's client asks for
    frequency, mode and power: `FA;`, `MD;` and the power setting for a
@@ -852,7 +852,7 @@ lower-case letter means Command plus that letter.
    of state is spoken once, and trouble only once until the radio
    connects or its port goes.
 6. A radio that's off while its port stays is the costly case: the KX3,
-   whose USB chip is in its cable. After a minute of silence, Solid Copy
+   whose USB chip is in its cable. After a minute of silence, Clearcopy
    looks every 15 seconds instead of 3. Typing a callsign still looks at
    once. The built-in driver holds the serial port while it's connected,
    so another program (the Elecraft Utility, say) can't open it: choose
@@ -920,7 +920,7 @@ hamlib), use the other VFO ("V VFOB").
 The TS-590S and TS-590SG get AGC through Kenwood's own GC command
 (`RigctldClient.ts590Command`): hamlib's AGC command never reaches the
 radio, and its AGC reading is only what it was last told to set, so
-Solid Copy said "slow, medium, fast, super fast" while the radio stayed
+Clearcopy said "slow, medium, fast, super fast" while the radio stayed
 on fast. These radios have slow, fast and off; from off, GC3 ("on
 again") goes first, as the radio refuses to go straight to a speed.
 
@@ -930,7 +930,7 @@ through hamlib the KX3 can't read or set its noise blanker or AGC,
 and reports its noise reduction level instead of whether it's on. With
 PA, NR, NB and GT the whole status read takes about 150 ms. A change has
 to be followed by a question ("PA1;ID;"), or the KX3 ignores it; even
-so it ignores NR1 (noise reduction on) from the cable, so Solid Copy
+so it ignores NR1 (noise reduction on) from the cable, so Clearcopy
 says "didn't change" whenever a setting reads back the same as before.
 
 The audio peak filter is asked about only in CW: in other modes the KX3
@@ -945,7 +945,7 @@ hamlib) does the same job for a rigctld you run.
 ## Updates
 
 `Sources/App/Updates.swift` wraps Sparkle (an outside framework, pinned in
-project.yml): Solid Copy > Check for Updates… and Check for Updates
+project.yml): Clearcopy > Check for Updates… and Check for Updates
 Automatically, and a launch option for trying a feed before publishing.
 Info.plist names the feed (the latest GitHub release's appcast.xml) and
 the public key that every update's signature must match. Because the app

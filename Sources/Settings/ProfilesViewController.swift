@@ -49,7 +49,7 @@ final class ProfilesViewController: NSViewController, NSTextFieldDelegate {
 
         nameField.setAccessibilityLabel("Profile name")
         nameField.delegate = self
-        // Solid Copy changes the profile in use by itself too: opening a
+        // Clearcopy changes the profile in use by itself too: opening a
         // log brings back its profile (a contest log's, say). The page
         // follows, so the pop-up and the name always show the same one
         // (the author found them showing two, 23 November 2026).

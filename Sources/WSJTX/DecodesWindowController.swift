@@ -17,7 +17,7 @@
 //              Refresh (Live, or every 15, 30 or 45 seconds or minute:
 //              RefreshPacer.swift), then Stop Transmitting, then back
 //
-// WSJT-X runs as usual and does the decoding; Solid Copy listens to it
+// WSJT-X runs as usual and does the decoding; Clearcopy listens to it
 // (WSJTXListener.swift) while this window is open. A new decode never
 // moves focus; the one you're on stays selected. Only a station calling
 // you is said, since that's the one you mustn't miss, and it's said the

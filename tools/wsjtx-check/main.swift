@@ -231,7 +231,7 @@ MainActor.assumeIsolated {
     listener.onLoggedADIF = nil
 
     // A real UDP datagram to a listening port (45337, not 2237, so a
-    // running copy of Solid Copy isn't disturbed).
+    // running copy of Clearcopy isn't disturbed).
     listener.reset()
     listener.start(port: 45337)
     let sender = NWConnection(host: "127.0.0.1", port: 45337, using: .udp)

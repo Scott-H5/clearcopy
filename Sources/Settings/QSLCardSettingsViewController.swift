@@ -14,7 +14,7 @@
 //     faint so the text stays clear, and a description of it. The
 //     description is the picture's alternative text in the PDF and a
 //     line at the end of the card, so everyone knows what's there.
-//   - Use the J-38 Picture: Solid Copy's own photo of a J-38 straight
+//   - Use the J-38 Picture: Clearcopy's own photo of a J-38 straight
 //     key (public domain, so no credit line), with its description, for
 //     anyone without a picture of their own.
 //   - Show Sample Card: a card for a made-up contact, opened in Preview,
@@ -156,7 +156,7 @@ final class QSLCardSettingsViewController: NSViewController, NSTextFieldDelegate
     private func showPicture() {
         let has = Settings.cardPictureFile != nil
         pictureStatus.stringValue = has ? "A picture is chosen."
-            : "No picture: the card has a plain white background. Use the J-38 Picture puts Solid Copy's photo "
+            : "No picture: the card has a plain white background. Use the J-38 Picture puts Clearcopy's photo "
             + "of a J-38 straight key behind the text."
         removeButton.isEnabled = has
     }
@@ -194,7 +194,7 @@ final class QSLCardSettingsViewController: NSViewController, NSTextFieldDelegate
         return true
     }
 
-    // Solid Copy's J-38 photo, with its description (replacing any
+    // Clearcopy's J-38 photo, with its description (replacing any
     // description of an earlier picture, which would now be wrong).
     @objc private func useJ38(_ sender: Any?) {
         guard let url = ElectronicCard.builtInPicture, savePicture(from: url) else { return }

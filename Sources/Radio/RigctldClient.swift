@@ -3,7 +3,7 @@
 // Talks to rigctld, hamlib's radio-control program, over a network
 // connection (usually to this Mac, 127.0.0.1, port 4532).
 //
-// rigctld takes one-line text commands. Solid Copy uses the "extended"
+// rigctld takes one-line text commands. Clearcopy uses the "extended"
 // form, with a + in front, because every reply then ends with a line
 // "RPRT n" (0 means it worked), so it's always clear where a reply ends:
 //
@@ -168,7 +168,7 @@ final class RigctldClient: RadioLink, @unchecked Sendable {
     //                the first digit on or off)
     //   GT002; GT004;  AGC fast, slow (read back as "GT0021;", "GT0041;")
     //   NR0; NR1;    noise reduction off, on; reads, but the KX3 ignores
-    //                NR1 from the cable, so Solid Copy says it didn't
+    //                NR1 from the cable, so Clearcopy says it didn't
     //                change
     //   SB0; SB1;    dual watch off, on
 

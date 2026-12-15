@@ -55,11 +55,11 @@ enum OneByOneUpload {
     // How long a long upload goes between "37 of 158" reports.
     static let progressEvery: TimeInterval = 30
 
-    // Every app names itself to the services. Solid Copy sends
-    // "SolidCopy/<version>", nothing about you.
+    // Every app names itself to the services. Clearcopy sends
+    // "Clearcopy/<version>", nothing about you.
     static var userAgent: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        return "SolidCopy/\(version)"
+        return "Clearcopy/\(version)"
     }
 
     static func upload(_ contacts: [QSO], to service: UploadService, logbook: Logbook,

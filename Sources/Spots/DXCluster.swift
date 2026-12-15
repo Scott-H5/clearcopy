@@ -12,7 +12,7 @@
 // announcements, the prompt) are ignored.
 //
 // The node is a setting (Settings > Spots): VE7CC (dxc.ve7cc.net, port
-// 23) unless you choose another. After logging in, Solid Copy tells the
+// 23) unless you choose another. After logging in, Clearcopy tells the
 // node whether to send skimmer (machine-heard CW) and FT8/FT4 spots,
 // which CC Cluster nodes such as VE7CC leave out unless asked (found
 // logging in to VE7CC, 15 November 2026: two spots in two minutes
@@ -28,7 +28,7 @@
 //
 // A spot whose comment names a SOTA summit ("W4C/CM-001", "G/LD-003") is
 // a SOTA activation, and is listed as a SOTA spot, with its summit. This
-// is how Solid Copy gets SOTA spots without SOTA's own API, whose terms
+// is how Clearcopy gets SOTA spots without SOTA's own API, whose terms
 // (api-db2.sota.org.uk/docs, read 16 November 2026) don't allow
 // AI-assisted software without SOTA's approval. Only the spots someone
 // posts to the cluster are seen, so it's most, not all, of them.

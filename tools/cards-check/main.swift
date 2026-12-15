@@ -174,7 +174,7 @@ MainActor.assumeIsolated {
     check(picturePDF.count < 600_000, "card: with a picture, small enough to email (\(picturePDF.count / 1000) KB)")
     check(picturePDF.range(of: Data("StructTreeRoot".utf8)) != nil, "card: the PDF is tagged")
 
-    // Solid Copy's own J-38 picture (macOS/J38Key.jpg, public domain:
+    // Clearcopy's own J-38 picture (macOS/J38Key.jpg, public domain:
     // docs/CREDITS.md): the very file checked when downloaded, ready to use.
     let j38 = URL(fileURLWithPath: "macOS/J38Key.jpg")
     check((try? Data(contentsOf: j38))?.count == 55_510, "card: the J-38 picture is the downloaded file")

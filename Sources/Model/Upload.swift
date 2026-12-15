@@ -1,6 +1,6 @@
 // Upload.swift
 //
-// The online logbooks Solid Copy uploads to, and when it does so by itself
+// The online logbooks Clearcopy uploads to, and when it does so by itself
 // (Settings > Uploads). The uploading is in Sources/Uploads and
 // Sources/LoTW; this is just the names and choices, which Settings and the
 // menus share.

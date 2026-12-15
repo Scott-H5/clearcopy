@@ -7,7 +7,7 @@
 // Why SQLite? It keeps the whole log in one file, it's very reliable (a
 // contact written is a contact kept, even if the Mac loses power), and it's
 // the same kind of file other loggers use. Why no add-on library? SQLite's
-// own interface is enough for what Solid Copy needs, and it means one less
+// own interface is enough for what Clearcopy needs, and it means one less
 // thing to keep up to date.
 //
 // SQLite's interface is written in C, so some of this looks unusual for
