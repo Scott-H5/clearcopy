@@ -43,8 +43,14 @@ enum Keychain {
         guard oldService != service, let password = storedPassword(account: account, service: oldService) else {
             return nil
         }
-        try? setPassword(password, for: account, service: service)
-        deletePassword(for: account, service: oldService)
+        // Only remove the old copy once the new one is safely stored: if the
+        // store fails, the password stays where it was, and this still returns it.
+        do {
+            try setPassword(password, for: account, service: service)
+            deletePassword(for: account, service: oldService)
+        } catch {
+            NSLog("Clearcopy couldn't move a saved password to its new name: %@", error.localizedDescription)
+        }
         return password
     }
 

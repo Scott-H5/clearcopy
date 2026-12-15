@@ -52,6 +52,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Settings.registerDefaults()
+        // After the first launch under the new name, say what moved (LogList.swift).
+        if let notice = LogList.takeRenameNotice() {
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.messageText = "Clearcopy has a new name"
+                alert.informativeText = notice
+                alert.addButton(withTitle: "OK")
+                alert.runModal()
+            }
+        }
         // Checking for a newer Clearcopy (Updates.swift), daily if allowed.
         Updates.shared.start()
 
