@@ -1,15 +1,15 @@
 // tools/import-export-check/main.swift
 //
 // Checks importing and exporting, using a real log file in the SQL format:
-//   1. imports it into a throwaway Solid Copy log (the original is only
+//   1. imports it into a throwaway Clearcopy log (the original is only
 //      read) and reports how many contacts have each field;
 //   2. exports those contacts as ADIF, imports that ADIF into a second
 //      throwaway log, and checks every contact comes back the same, field
 //      for field;
-//   3. does the same through ADX (ADIF as XML), notes and Solid Copy's
+//   3. does the same through ADX (ADIF as XML), notes and Clearcopy's
 //      own APP fields included;
 //   4. checks some awkward ADIF and ADX by hand: accents, no header, a
-//      field Solid Copy doesn't have, hostile files, and the CSV
+//      field Clearcopy doesn't have, hostile files, and the CSV
 //      export's quoting.
 //
 // Run it with:  bash tools/check-import-export.sh [path to a .sql log]
@@ -41,9 +41,9 @@ MainActor.assumeIsolated {
         func count(_ field: String) -> Int { imported.filter { $0[field] == "Y" }.count }
         let qsls = "cards \(count("qsl_rcvd")), LoTW \(count("lotw_qsl_rcvd")), QRZ confirmed "
             + "\(count("qrzcom_qso_download_status")), QRZ uploaded \(count("qrzcom_qso_upload_status"))"
-        // SOLID_COPY_AUTHOR_LOG=1 (tools/checks.local) says the file is the
+        // CLEARCOPY_AUTHOR_LOG=1 (tools/checks.local) says the file is the
         // author's, whose counts are known.
-        if ProcessInfo.processInfo.environment["SOLID_COPY_AUTHOR_LOG"] == "1" {
+        if ProcessInfo.processInfo.environment["CLEARCOPY_AUTHOR_LOG"] == "1" {
             check(qsls == "cards 85, LoTW 11, QRZ confirmed 5, QRZ uploaded 71", "QSLs kept: \(qsls)")
             check(imported.allSatisfy { $0["qsl_rcvd"] != "Y" || $0["qslrdate"] == "20251217" }
                   && imported.allSatisfy { $0["qsl_sent"].isEmpty }, "cards dated when entered; none taken as sent")
@@ -74,10 +74,10 @@ MainActor.assumeIsolated {
                 }
             }
             differences.prefix(10).forEach { print("     " + $0) }
-            check(differences.isEmpty, "every field of every contact survives SQL log → \(name) → Solid Copy")
+            check(differences.isEmpty, "every field of every contact survives SQL log → \(name) → Clearcopy")
         }
         try roundTrip(.adif, "ADIF")
-        // The author's log has no Solid Copy APP fields or multi-line text worth
+        // The author's log has no Clearcopy APP fields or multi-line text worth
         // trusting to luck, so give the first contact some before ADX:
         // line breaks, XML's own characters, and an APP field.
         if var first = logbook.contacts.first {
@@ -96,13 +96,13 @@ MainActor.assumeIsolated {
 
         // 3. Awkward ADIF, written by hand.
         // No header, lower-case names, accents (lengths counted in UTF-8
-        // bytes), and a field Solid Copy doesn't have.
+        // bytes), and a field Clearcopy doesn't have.
         func field(_ name: String, _ value: String) -> String { "<\(name):\(value.utf8.count)>\(value)" }
         let handmade = field("call", "F5ÉÉ") + field("qso_date", "20261114") + field("time_on", "1432")
             + field("name", "Ségolène") + field("my_antenna", "dipole") + "<eor>"
         let parsed = ADIFImport.read(Data(handmade.utf8))
         check(parsed.contacts.first?.name == "Ségolène", "accented text reads correctly, with no header")
-        check(parsed.leftOut == ["MY_ANTENNA"], "fields Solid Copy doesn't have are reported")
+        check(parsed.leftOut == ["MY_ANTENNA"], "fields Clearcopy doesn't have are reported")
         check(ADIFLocation.decimal(fromADIF: ADIFLocation.adif(fromDecimal: "-116.375", isLatitude: false)) == "-116.375000"
               && ADIFLocation.adif(fromDecimal: "43.604166666", isLatitude: true) == "N043 36.250",
               "latitude and longitude convert both ways")
@@ -127,7 +127,7 @@ MainActor.assumeIsolated {
             <records><record>
               <call>F5ÉÉ</call><qso_date>20261114</qso_date><time_on>1432</time_on>
               <name>S&#233;gol&#232;ne &amp; co</name><comment><![CDATA[<cw> fb]]></comment>
-              <APP PROGRAMID="SolidCopy" FIELDNAME="cwops" TYPE="S">999</APP>
+              <APP PROGRAMID="SOLIDCOPY" FIELDNAME="cwops" TYPE="S">999</APP>
               <USERDEF FIELDNAME="call">W9XYZ</USERDEF>
               <APP PROGRAMID="OtherLog" FIELDNAME="Mood" TYPE="S">happy</APP>
               <address>1 Main St&#13;
@@ -140,7 +140,7 @@ MainActor.assumeIsolated {
               "ADX: one contact read, one without a date counted unreadable, the header's CALL ignored")
         check(f5?.name == "Ségolène & co" && f5?["comment"] == "<cw> fb" && f5?["address"] == "1 Main St\nTown",
               "ADX: entities, CDATA and CR LF line breaks read correctly")
-        check(f5?["app_solidcopy_cwops"] == "999", "ADX: Solid Copy's APP field read, in any case")
+        check(f5?["app_solidcopy_cwops"] == "999", "ADX: Clearcopy's APP field read, in any case")
         check(fromADX.leftOut == ["APP_OTHERLOG_MOOD", "USERDEF_CALL"],
               "ADX: other programs' and USERDEF fields reported, a USERDEF never taken for CALL")
         check(ADXImport.looksLikeADX(Data(adx.utf8))

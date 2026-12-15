@@ -4,16 +4,16 @@
 // doesn't have yet, through TQSL, then downloads new confirmations, and
 // says what happened. The rules are in LoTW.swift.
 //
-// How TQSL is run: Solid Copy is in the App Sandbox, and anything it runs
+// How TQSL is run: Clearcopy is in the App Sandbox, and anything it runs
 // directly is sandboxed too, so TQSL couldn't reach your certificate in
 // ~/.tqsl. Opening TQSL as its own app doesn't work either: macOS drops
 // the command line when a sandboxed app opens another (found 16 November
 // 2026: TQSL just showed its main window). Apple's way is a script *you*
-// put in Library/Application Scripts/<Solid Copy's ID>/: a sandboxed app
+// put in Library/Application Scripts/<Clearcopy's ID>/: a sandboxed app
 // may run those (NSUserUnixTask), outside the sandbox, but can't put one
 // there itself. Settings > Uploads > Install TQSL Script… does it with a Save
 // dialog you confirm. The script (scriptText) only starts TQSL with what
-// Solid Copy passes it. TQSL and Solid Copy swap files (the contacts, and
+// Clearcopy passes it. TQSL and Clearcopy swap files (the contacts, and
 // TQSL's log and output) in a folder you choose in Settings > Uploads.
 //
 // Nothing is sent anywhere but LoTW, and only your LoTW login and your
@@ -32,15 +32,15 @@ enum LoTWSync {
     static let scriptName = "tqsl.sh"
     static let scriptText = """
         #!/bin/sh
-        # Installed by Solid Copy (Settings > Uploads). Solid Copy is sandboxed,
+        # Installed by Clearcopy (Settings > Uploads). Clearcopy is sandboxed,
         # so it runs TQSL through this script, which macOS lets it run
-        # outside the sandbox. It only starts TQSL with what Solid Copy
+        # outside the sandbox. It only starts TQSL with what Clearcopy
         # passes it (sign and upload a file of contacts). Delete it to stop.
         exec /Applications/TrustedQSL/tqsl.app/Contents/MacOS/tqsl "$@"
 
         """
 
-    // Library/Application Scripts/<Solid Copy's ID>, which macOS makes.
+    // Library/Application Scripts/<Clearcopy's ID>, which macOS makes.
     static var scriptsFolder: URL? {
         try? FileManager.default.url(for: .applicationScriptsDirectory, in: .userDomainMask,
                                      appropriateFor: nil, create: true)
@@ -137,8 +137,8 @@ enum LoTWSync {
         defer { folder.stopAccessingSecurityScopedResource() }
 
         guard !contacts.isEmpty else { return UploadReport(text: "Upload: nothing new to send.", ok: true) }
-        let file = folder.appendingPathComponent("Solid Copy to LoTW.adi")
-        let log = folder.appendingPathComponent("Solid Copy TQSL log.txt")
+        let file = folder.appendingPathComponent("Clearcopy to LoTW.adi")
+        let log = folder.appendingPathComponent("Clearcopy TQSL log.txt")
         do {
             try LogExport.adif(contacts, includeNotes: false).write(to: file, options: .atomic)
             try? FileManager.default.removeItem(at: log)
@@ -149,7 +149,7 @@ enum LoTWSync {
         progress("Uploading \(count(contacts.count)) with TQSL.")
         // TQSL's own output goes to a file beside its log (a pipe could
         // fill up and stall it on a big upload).
-        let output = folder.appendingPathComponent("Solid Copy TQSL output.txt")
+        let output = folder.appendingPathComponent("Clearcopy TQSL output.txt")
         do {
             guard let scriptURL else { throw DatabaseError(message: "There's no scripts folder.") }
             let task = try NSUserUnixTask(url: scriptURL)
@@ -217,7 +217,7 @@ enum LoTWSync {
         let report: LoTW.Report
         do {
             var request = URLRequest(url: url, timeoutInterval: 120)
-            request.setValue("SolidCopy", forHTTPHeaderField: "User-Agent")
+            request.setValue("Clearcopy", forHTTPHeaderField: "User-Agent")
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                 return "Confirmations: LoTW answered with an error. Try again later."

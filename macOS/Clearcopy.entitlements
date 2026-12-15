@@ -21,7 +21,7 @@
 	<!--
 	  Accept connections from programs on this Mac only (127.0.0.1): with
 	  "Share the radio with other programs" on, WSJT-X and others reach the
-	  radio through Solid Copy (RigctlServer.swift).
+	  radio through Clearcopy (RigctlServer.swift).
 	-->
 	<key>com.apple.security.network.server</key>
 	<true/>
@@ -32,7 +32,7 @@
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
 	<!--
-	  Remember a folder you chose (Settings > LoTW: where Solid Copy and
+	  Remember a folder you chose (Settings > LoTW: where Clearcopy and
 	  TQSL swap files), so it can be used again after a restart.
 	-->
 	<key>com.apple.security.files.bookmarks.app-scope</key>

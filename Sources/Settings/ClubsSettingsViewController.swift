@@ -44,7 +44,7 @@ final class ClubsSettingsViewController: NSViewController, NSTextFieldDelegate {
     override func loadView() {
         let heading = Self.heading("SKCC")
         let note = NSTextField(wrappingLabelWithString:
-            "SKCC publishes its member list. Solid Copy keeps a copy (about 2 MB, fetched again each week) "
+            "SKCC publishes its member list. Clearcopy keeps a copy (about 2 MB, fetched again each week) "
             + "and looks calls up in it when you leave Callsign: the number goes in SKCC number and is said "
             + "with the lookup. An SKCC number you type is checked against the call; if it belongs to someone "
             + "else, you hear whose, since one of the two was probably miscopied. Only the list is fetched; "
@@ -58,7 +58,7 @@ final class ClubsSettingsViewController: NSViewController, NSTextFieldDelegate {
 
         let clubHeading = Self.heading("Your club fields")
         let clubNote = NSTextField(wrappingLabelWithString:
-            "Club fields hold the other station's number in a club Solid Copy doesn't already have: up to "
+            "Club fields hold the other station's number in a club Clearcopy doesn't already have: up to "
             + "\(LogField.clubSlots) of them, such as NAQCC number or QCWA. SKCC, FISTS, LICW and CWops are built "
             + "in, so they aren't needed here. Name the field for the club, not for your own membership: your own "
             + "numbers go in Exchange sent (Settings > Logging Form) or on your QSL card (Settings > QSL Card). A "
@@ -83,7 +83,7 @@ final class ClubsSettingsViewController: NSViewController, NSTextFieldDelegate {
         let listNote = NSTextField(wrappingLabelWithString:
             "For a club field of your own, you can choose its member list, saved as CSV: one member per line, "
             + "the call, then a comma and the number. When you leave Callsign with a call on the list, its number "
-            + "fills in that field, as SKCC's does. Solid Copy keeps its own copy of the file. Name the field first.")
+            + "fills in that field, as SKCC's does. Clearcopy keeps its own copy of the file. Name the field first.")
         listNote.preferredMaxLayoutWidth = 520
         var listRows: [[NSView]] = []
         for slot in 1...LogField.clubSlots {
@@ -222,7 +222,7 @@ final class ClubsSettingsViewController: NSViewController, NSTextFieldDelegate {
         }
         let slot = index + 1
         guard field.stringValue.trimmingCharacters(in: .whitespaces) != ClubNames.name(slot) else { return }
-        // A club Solid Copy has built in isn't made twice (the author named
+        // A club Clearcopy has built in isn't made twice (the author named
         // two fields "LICW #696" and "FISTS #5030", 23 November 2026, and
         // the log offered both clubs twice).
         if let builtIn = ClubNames.builtInField(for: field.stringValue) {

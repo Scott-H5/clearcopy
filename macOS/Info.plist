@@ -8,9 +8,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>Solid Copy</string>
+	<string>Clearcopy</string>
 	<key>CFBundleDisplayName</key>
-	<string>Solid Copy</string>
+	<string>Clearcopy</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -29,7 +29,7 @@
 	<string>public.app-category.utilities</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<!-- Shown in About Solid Copy, under the version; the rest is in
+	<!-- Shown in About Clearcopy, under the version; the rest is in
 	     Credits.html. -->
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Scott Howell, N3BYY</string>
@@ -43,7 +43,7 @@
 	  here, so Sparkle asks on the second launch whether to check daily.
 	-->
 	<key>SUFeedURL</key>
-	<string>https://github.com/Scott-H5/solid-copy/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/Scott-H5/clearcopy/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>3sQth1BC7aniWON3wV56TUhelPtbxM50iPdykH2ick8=</string>
 	<key>SUVerifyUpdateBeforeExtraction</key>

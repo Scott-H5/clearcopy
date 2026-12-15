@@ -1,6 +1,6 @@
-# Solid Copy for Linux (GNOME, Ubuntu)
+# Clearcopy for Linux (GNOME, Ubuntu)
 
-The Linux version of Solid Copy. It shares its log, contact and file code
+The Linux version of Clearcopy. It shares its log, contact and file code
 with the Mac app (the core in the repo root) and uses GTK 4 for its windows.
 This folder is the Linux app only; the Mac app builds from the repo root.
 
@@ -18,7 +18,7 @@ real log:
   but hasn't been tried.
 
 Feedback, problems and ideas: sc_feedback@icloud.com, or an issue at
-https://github.com/Scott-H5/solid-copy/issues.
+https://github.com/Scott-H5/clearcopy/issues.
 
 ## Build and run on Ubuntu 26.04
 
@@ -33,11 +33,11 @@ sudo apt install -y git pkg-config libgtk-4-dev libatk1.0-dev libxml2-dev \
     libsecret-tools
 ```
 
-Get Solid Copy's code, and go to this folder:
+Get Clearcopy's code, and go to this folder:
 
 ```bash
-git clone https://github.com/Scott-H5/solid-copy.git
-cd solid-copy/Linux/SolidCopyGTK
+git clone https://github.com/Scott-H5/clearcopy.git
+cd clearcopy/Linux/ClearcopyGTK
 ```
 
 Then build and run it:
@@ -59,9 +59,9 @@ its GTK bindings. Later builds are quick.
 - Time is UTC, typed as `2026-12-01 14:30`.
 - Quit with **Ctrl+Q**, or close the window.
 
-The log is in `~/.local/share/solid-copy/log.sqlite`.
+The log is in `~/.local/share/clearcopy/log.sqlite`.
 
 ## Licences
 
-Solid Copy is under the licence in the repo root. SwiftGtk (BSD-2-Clause)
+Clearcopy is under the licence in the repo root. SwiftGtk (BSD-2-Clause)
 and GTK (LGPL) are listed in docs/CREDITS.md.

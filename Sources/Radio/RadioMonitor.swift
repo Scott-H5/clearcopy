@@ -1,6 +1,6 @@
 // RadioMonitor.swift
 //
-// Keeps Solid Copy connected to the radio, and never gives up.
+// Keeps Clearcopy connected to the radio, and never gives up.
 //
 // Every second while connected, it reads frequency, mode and power. When
 // it isn't connected, it tries again every 3 seconds, for as long as the
@@ -18,7 +18,7 @@
 //
 // Each change of state is spoken once (rule 12 of the accessibility
 // contract), and trouble only once until the radio connects or its
-// port goes, however often Solid Copy tries again. It names the radio: "Kenwood TS-590SG connected, 7.025
+// port goes, however often Clearcopy tries again. It names the radio: "Kenwood TS-590SG connected, 7.025
 // megahertz, CW", "Kenwood TS-590SG off or unplugged", "Elecraft KX3 not
 // answering". A change of frequency isn't spoken;
 // Command-R says the radio's state when you want it.
@@ -30,7 +30,7 @@ final class RadioMonitor {
     static let shared = RadioMonitor()
 
     // Sent when the state or the reading changes.
-    static let didChange = Notification.Name("SolidCopyRadioDidChange")
+    static let didChange = Notification.Name("ClearcopyRadioDidChange")
 
     enum State: Equatable {
         // No radio in use.
@@ -39,7 +39,7 @@ final class RadioMonitor {
         case needsSetup
         // The radio's USB port isn't there: the radio is off or unplugged.
         case portMissing
-        // Another app has the radio's USB port open, so Solid Copy can't.
+        // Another app has the radio's USB port open, so Clearcopy can't.
         case portInUse
         // rigctld has just been started, and is opening the radio.
         case starting
@@ -191,7 +191,7 @@ final class RadioMonitor {
     // RigctldClient, or KenwoodClient for the built-in driver.
     private var client: RadioLink?
     // The network calls wait, so they're made here, one at a time.
-    private let queue = DispatchQueue(label: "Solid Copy radio")
+    private let queue = DispatchQueue(label: "Clearcopy radio")
     private var polling = false
     private var timer: Timer?
     private var tick = 0
@@ -263,7 +263,7 @@ final class RadioMonitor {
         use(current)
     }
 
-    // Stops the radio check, when Solid Copy quits.
+    // Stops the radio check, when Clearcopy quits.
     func stop() {
         stopScan(saying: false)
         timer?.invalidate()
@@ -301,7 +301,7 @@ final class RadioMonitor {
         case .none: return ""
         case .needsSetup: return "Choose its manufacturer and port in Settings, Radio."
         case .portMissing: return "Off or unplugged. Waiting for it."
-        case .portInUse: return "Another app has the radio's port. Quit that app; Solid Copy keeps trying."
+        case .portInUse: return "Another app has the radio's port. Quit that app; Clearcopy keeps trying."
         case .starting: return "Connecting…"
         case .notRunning:
             let (host, port) = settings?.hostAndPort ?? ("", 0)
@@ -435,7 +435,7 @@ final class RadioMonitor {
     private func startScan() {
         guard let reading else { return Speaker.announce(notConnectedText) }
         guard settings?.builtIn == true, isKenwood else {
-            return Speaker.announce("\(radioName) can't band scan from Solid Copy.")
+            return Speaker.announce("\(radioName) can't band scan from Clearcopy.")
         }
         change("SCAN 1") { [self] newReading in
             guard newReading != nil else { return Speaker.announce("The radio didn't start its scan.") }
@@ -579,7 +579,7 @@ final class RadioMonitor {
     // another radio on the same port) is saved, with its name, so Settings,
     // the menus and speech use it, even while the radio is off. It's
     // listed in Window > Activity, which is where a tester finds a model
-    // Solid Copy doesn't know yet ("Kenwood (ID 030)").
+    // Clearcopy doesn't know yet ("Kenwood (ID 030)").
     func identified(_ identity: RadioIdentity, from client: RadioLink) {
         guard client === self.client, var radio = settings, radio.builtIn,
               radio.model != identity.model || radio.modelName != identity.name else { return }
@@ -596,7 +596,7 @@ final class RadioMonitor {
         let known = identity.model != KenwoodRadio.someKenwood
         Activity.shared.record("Radio", identity.name, ok: true, latest: known
             ? "The radio says it's a \(identity.name)."
-            : "A Kenwood model Solid Copy doesn't know yet, so it's used with the TS-590's settings.")
+            : "A Kenwood model Clearcopy doesn't know yet, so it's used with the TS-590's settings.")
     }
 
     private func finished(_ result: Result<RadioReading, Error>, from client: RadioLink) {

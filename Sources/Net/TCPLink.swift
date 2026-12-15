@@ -31,7 +31,7 @@ final class TCPLink {
     }
 
     private let onEvent: (Event) -> Void
-    private let queue = DispatchQueue(label: "Solid Copy TCP")
+    private let queue = DispatchQueue(label: "Clearcopy TCP")
     // Guarded by `lock`: set by cancel(), checked before any event is sent,
     // so nothing arrives after the caller has let go of the link.
     private let lock = NSLock()

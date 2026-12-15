@@ -24,9 +24,9 @@ import Foundation
 
 extension BandPlan {
     static let unitedStates = """
-    # United States amateur band plan (FCC), for Solid Copy.
+    # United States amateur band plan (FCC), for Clearcopy.
     # Privileges from 47 CFR 97.301, 97.303(h) and 97.305 (amended
-    # 14 January 2026), ITU Region 2. Edit freely: Solid Copy reads this
+    # 14 January 2026), ITU Region 2. Edit freely: Clearcopy reads this
     # file each time. Frequencies in MHz; see README.txt for the format.
     name: United States (FCC)
     classes: Extra, Advanced, General, Technician, Novice
@@ -179,11 +179,11 @@ extension BandPlan {
     """
 
     static let readme = """
-    Band plans for Solid Copy
+    Band plans for Clearcopy
 
     Each .txt file here is one country's band plan. Choose which one in
     Settings > Band Plan; Window > Band Plan (Command-6) shows it, and the
-    out-of-band warning checks the radio against it. Solid Copy reads the
+    out-of-band warning checks the radio against it. Clearcopy reads the
     files each time, so a change works at once. One setting per line; a #
     starts a comment. Frequencies are in MHz.
 

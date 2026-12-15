@@ -97,7 +97,7 @@ let sample = """
     if CommandLine.arguments.contains("--live") {
         source.fetch = {
             var request = URLRequest(url: BandConditions.url, timeoutInterval: 20)
-            request.setValue("Solid Copy", forHTTPHeaderField: "User-Agent")
+            request.setValue("Clearcopy", forHTTPHeaderField: "User-Agent")
             return try await URLSession.shared.data(for: request).0
         }
         let noaa = await BandConditionsSource().fetchNOAA()

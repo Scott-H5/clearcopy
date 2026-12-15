@@ -5,7 +5,7 @@
 // (tools/check-lotw.sh). LoTWSync.swift does the work.
 //
 // Uploading: contacts are signed with your callsign certificate by TQSL,
-// the ARRL's own program, which then sends them. Solid Copy writes the
+// the ARRL's own program, which then sends them. Clearcopy writes the
 // contacts to an ADIF file and runs TQSL in batch mode (no window, unless
 // TQSL needs to ask for a passphrase):
 //   tqsl -x -d -u -a compliant -l "<station location>" -t <log> <file.adi>
@@ -97,7 +97,7 @@ enum LoTW {
             named.prefix(5).joined(separator: "; ") + (named.count > 5 ? "; and \(named.count - 5) more" : "")
         }
 
-        // "20251213" -> "13 December 2025" (as said elsewhere in Solid Copy).
+        // "20251213" -> "13 December 2025" (as said elsewhere in Clearcopy).
         static func spokenDate(_ adif: String) -> String {
             guard let date = QSO.date(adifDate: adif, adifTime: "000000") else { return adif }
             return dateWords.string(from: date)
@@ -157,7 +157,7 @@ enum LoTW {
         // No certificate for the call (none yet, or expired): TQSL signs
         // nothing, and says code 8, the same as "all already on LoTW".
         // Found 16 November 2026, while the author's new certificate was on its
-        // way: Solid Copy took it for "already uploaded" and marked 156.
+        // way: Clearcopy took it for "already uploaded" and marked 156.
         if lower.contains("no valid callsign certificate") || lower.contains("signing aborted") {
             return .failed("TQSL has no usable callsign certificate for this call, so it signed nothing. "
                 + "Load your certificate in TQSL, then sync again.")

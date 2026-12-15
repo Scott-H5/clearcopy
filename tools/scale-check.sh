@@ -1,5 +1,5 @@
 #!/bin/bash
-# How Solid Copy copes with a very big log. Pass the number of made-up
+# How Clearcopy copes with a very big log. Pass the number of made-up
 # contacts (default 100000). Uses a throwaway log, deleted afterwards.
 set -euo pipefail
 cd "$(dirname "$0")/.."

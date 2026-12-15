@@ -11,12 +11,12 @@
 // Free and paid accounts: any QRZ account can use the service, but without
 // an XML subscription QRZ returns only a few fields (mostly the name).
 // Paid subscriptions return everything: address, grid, zones, and more.
-// Solid Copy uses whatever comes back, and doesn't treat missing fields
+// Clearcopy uses whatever comes back, and doesn't treat missing fields
 // as errors.
 //
 // Privacy: requests are sent with POST over HTTPS, so your password and
 // session key travel inside the encrypted request body, not in the web
-// address. The program identifies itself as "SolidCopy" plus its version,
+// address. The program identifies itself as "Clearcopy" plus its version,
 // as QRZ asks, and sends nothing about you beyond your login.
 
 import Foundation
@@ -33,7 +33,7 @@ final class QRZClient {
 
     static var agent: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        return "SolidCopy-\(version)"
+        return "Clearcopy-\(version)"
     }
 
     struct LoginInfo {

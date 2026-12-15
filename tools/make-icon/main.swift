@@ -1,6 +1,6 @@
 // tools/make-icon/main.swift
 //
-// Draws Solid Copy's app icon: a white radio-waves symbol on a dark slate
+// Draws Clearcopy's app icon: a white radio-waves symbol on a dark slate
 // tile with a soft gradient, at every size macOS asks for, into
 // macOS/Assets.xcassets/AppIcon.appiconset. Run it with:
 //   bash tools/make-icon.sh

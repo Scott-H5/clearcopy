@@ -1102,7 +1102,7 @@ final class LogTableViewController: NSViewController,
         }
         guard !incoming.isEmpty else {
             NSSound.beep()
-            return Speaker.announce("The clipboard's ADIF has no contacts Solid Copy can read.")
+            return Speaker.announce("The clipboard's ADIF has no contacts Clearcopy can read.")
         }
         let added: [QSO], skipped: Int
         do {

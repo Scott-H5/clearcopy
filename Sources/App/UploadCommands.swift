@@ -144,7 +144,7 @@ extension AppDelegate {
     @objc func showLastUploadMessage(_ sender: Any?) {
         guard window?.attachedSheet == nil else { return }
         if UploadReport.last.isEmpty {
-            return Speaker.announce("No upload message yet since Solid Copy opened.")
+            return Speaker.announce("No upload message yet since Clearcopy opened.")
         }
         showMessage("Last upload message", details: UploadReport.last)
     }

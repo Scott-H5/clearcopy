@@ -1,6 +1,6 @@
 // WSJTXLogging.swift
 //
-// Contacts WSJT-X logs, into Solid Copy's log. When you log a contact in
+// Contacts WSJT-X logs, into Clearcopy's log. When you log a contact in
 // WSJT-X (its Log QSO window, or automatically if you've set that), it
 // sends a Logged ADIF message: the contact as a small ADIF file. Solid
 // Copy reads it with its own ADIF reader (ADIFImport.swift), so it

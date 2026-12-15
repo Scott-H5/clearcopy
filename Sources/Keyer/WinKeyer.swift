@@ -2,7 +2,7 @@
 //
 // Sends CW through a K1EL WinKeyer (the author's is a WinKeyer Mini, WK3.1, at
 // /dev/cu.usbserial-XXXX). The WinKeyer keys the radio itself, with its own
-// timing; Solid Copy hands it text.
+// timing; Clearcopy hands it text.
 //
 // Connecting happens only when you ask (CW > Connect WinKeyer), never at
 // launch: Keyer Sidetone uses the same WinKeyer, and only one app can hold
@@ -18,7 +18,7 @@
 //   0x0A        clear the buffer: stops sending at once
 //   letters     queued and sent as CW, in order
 // It reports status as bytes from 0xC0 up: bit 0x04 means "busy" (sending),
-// so Solid Copy knows when sending starts and ends (Escape stops it only
+// so Clearcopy knows when sending starts and ends (Escape stops it only
 // while it's sending). Bytes 0x80 to 0xBF are a speed knob (the Mini has
 // none) and printable bytes echo the paddle; both are ignored here.
 //
@@ -41,12 +41,12 @@ final class WinKeyer {
     private(set) var isSending = false
     var isConnected: Bool { if case .connected = state { return true } else { return false } }
 
-    static let didChange = Notification.Name("SolidCopyWinKeyerDidChange")
+    static let didChange = Notification.Name("ClearcopyWinKeyerDidChange")
 
     private var port: SerialPort?
     private var reader: DispatchSourceRead?
     // Serial work happens off the main thread, one thing at a time.
-    private let queue = DispatchQueue(label: "Solid Copy WinKeyer")
+    private let queue = DispatchQueue(label: "Clearcopy WinKeyer")
 
     private func changed() {
         NotificationCenter.default.post(name: Self.didChange, object: nil)

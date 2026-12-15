@@ -5,29 +5,29 @@
 //
 // Logbook of the World (LoTWSync.swift):
 //   - LoTW username and password: your LoTW website login, for getting
-//     confirmations. The password goes in the Keychain ("Solid Copy:
+//     confirmations. The password goes in the Keychain ("Clearcopy:
 //     LoTW"), never in a file. Typed by you.
 //   - TQSL station location: the name of the station location in TQSL to
 //     sign uploads with ("Anytown, N0CALL").
 //   - Upload contacts from: a UTC day ("2020-01-01"), or empty for all.
 //   - Upload automatically: by hand, soon after each contact, or five
 //     minutes after the last (AutoUploader.swift).
-//   - Folder for TQSL: where Solid Copy and TQSL swap files (the App
+//   - Folder for TQSL: where Clearcopy and TQSL swap files (the App
 //     Sandbox needs a folder you chose; see LoTWSync.swift).
-//   - Install TQSL Script…: puts the small script Solid Copy runs TQSL
+//   - Install TQSL Script…: puts the small script Clearcopy runs TQSL
 //     through where macOS allows it (a Save dialog you confirm; see
 //     LoTWSync.swift for why).
 // QRZ Logbook (QRZLogbookUpload.swift):
 //   - API key: your logbook's key, from the logbook's Settings on qrz.com.
-//     Kept in the Keychain ("Solid Copy: QRZ Logbook"). Typed by you.
+//     Kept in the Keychain ("Clearcopy: QRZ Logbook"). Typed by you.
 //   - Upload contacts from, and Upload automatically, as for LoTW.
 // Club Log (ClubLogUpload.swift):
 //   - Token: made on clublog.org (Settings, then API). Kept in the
-//     Keychain ("Solid Copy: Club Log"). Pasted by you.
+//     Keychain ("Clearcopy: Club Log"). Pasted by you.
 //   - Upload contacts from, and Upload automatically.
 // eQSL (EQSLUpload.swift):
 //   - Username (usually your callsign) and password, the password in the
-//     Keychain ("Solid Copy: eQSL"). Typed by you.
+//     Keychain ("Clearcopy: eQSL"). Typed by you.
 //   - QTH Nickname: only if you have more than one eQSL account for your
 //     callsign; it says which one gets the contacts.
 //   - Upload contacts from, and Upload automatically.
@@ -97,7 +97,7 @@ final class UploadsSettingsViewController: NSViewController, NSTextFieldDelegate
         let clubLogNote = NSTextField(wrappingLabelWithString:
             "QSL > Upload to Club Log sends the contacts Club Log doesn't have yet, about one a second (Club Log's "
             + "limit). It needs a token: on clublog.org, open Settings, then the API tab, give the token a label "
-            + "such as Solid Copy, and choose Create token. Copy it straight away (Club Log shows it only once) "
+            + "such as Clearcopy, and choose Create token. Copy it straight away (Club Log shows it only once) "
             + "and paste it here. Leave Test mode unticked. Only the token and your contacts are sent, and only "
             + "to Club Log.")
         let eqslHeading = Self.heading("eQSL")
@@ -110,7 +110,7 @@ final class UploadsSettingsViewController: NSViewController, NSTextFieldDelegate
             "Upload automatically sends each contact you log, by itself: half a minute after it (time for the "
             + "lookup and a quick correction), or five minutes after the last one (a run of contacts goes "
             + "together; best for LoTW, which can't change a contact once it has it). Only contacts logged "
-            + "while Solid Copy is open go this way. A problem is said once; when it works you hear nothing. "
+            + "while Clearcopy is open go this way. A problem is said once; when it works you hear nothing. "
             + "The log's shortcut menu also uploads just the contacts you choose. Upload contacts from, in each "
             + "section, is the first day to send, as year-month-day (2020-01-01); leave it empty to send every "
             + "contact.")
@@ -123,7 +123,7 @@ final class UploadsSettingsViewController: NSViewController, NSTextFieldDelegate
         // managers). Tried 16 November 2026: macOS offers nothing from the
         // Passwords app here, as it only offers a site's password to an
         // app the site names (an "associated domain"), and qrz.com and
-        // arrl.org don't name Solid Copy. Copy and paste from Passwords.
+        // arrl.org don't name Clearcopy. Copy and paste from Passwords.
         usernameField.contentType = .username
         passwordField.contentType = .password
         usernameField.setAccessibilityLabel("LoTW username")
@@ -263,7 +263,7 @@ final class UploadsSettingsViewController: NSViewController, NSTextFieldDelegate
         guard let window = view.window else { return }
         let panel = NSOpenPanel()
         panel.title = "Folder for TQSL"
-        panel.message = "Choose a folder where Solid Copy and TQSL can swap files. New Folder makes one."
+        panel.message = "Choose a folder where Clearcopy and TQSL can swap files. New Folder makes one."
         panel.prompt = "Choose"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -281,12 +281,12 @@ final class UploadsSettingsViewController: NSViewController, NSTextFieldDelegate
     }
 
     // A Save dialog in the scripts folder, named tqsl.sh: Save puts it
-    // there (Solid Copy can't on its own, by Apple's design).
+    // there (Clearcopy can't on its own, by Apple's design).
     @objc private func installScript(_ sender: Any?) {
         guard let window = view.window, let folder = LoTWSync.scriptsFolder else { return }
         let panel = NSSavePanel()
         panel.title = "Install TQSL Script"
-        panel.message = "Press Save to let Solid Copy run TQSL. Keep the name and the folder as they are."
+        panel.message = "Press Save to let Clearcopy run TQSL. Keep the name and the folder as they are."
         panel.prompt = "Save"
         panel.directoryURL = folder
         panel.nameFieldStringValue = LoTWSync.scriptName

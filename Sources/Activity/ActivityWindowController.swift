@@ -14,7 +14,7 @@ import AppKit
 @MainActor
 final class ActivityWindowController: NSWindowController, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
     private let table = NSTableView()
-    private let empty = NSTextField(wrappingLabelWithString: "No sync or upload yet since Solid Copy opened.")
+    private let empty = NSTextField(wrappingLabelWithString: "No sync or upload yet since Clearcopy opened.")
     private let clock: DateFormatter = {
         let f = DateFormatter()
         f.timeStyle = .short

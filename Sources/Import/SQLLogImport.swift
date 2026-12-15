@@ -1,7 +1,7 @@
 // SQLLogImport.swift
 //
 // Reads a log file in the SQL format (.sql) and turns each row into a
-// Solid Copy contact.
+// Clearcopy contact.
 //
 // The file is an SQLite database, named .sql, with one table,
 // "qso_table_v008" in the version this was written against. The file is opened strictly read-only (see
@@ -63,7 +63,7 @@ enum SQLLogImport {
         let tables = try database.query(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'qso_table_v%' ORDER BY name DESC")
         guard let table = tables.first?["name"] else {
-            throw DatabaseError(message: "This .sql file isn't a log Solid Copy can read: it has no contacts table.")
+            throw DatabaseError(message: "This .sql file isn't a log Clearcopy can read: it has no contacts table.")
         }
 
         var contacts: [QSO] = []

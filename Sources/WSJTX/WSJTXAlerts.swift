@@ -1,7 +1,7 @@
 // WSJTXAlerts.swift
 //
 // Listening for WSJT-X in the background (v1.6 item 4; Settings >
-// WSJT-X). With "Listen for WSJT-X all the time" on, Solid Copy listens
+// WSJT-X). With "Listen for WSJT-X all the time" on, Clearcopy listens
 // from launch, not only while the decodes window is open, so a contact
 // you make in WSJT-X is logged whenever you make it (WSJTXLogging.swift).
 // Only contacts WSJT-X logs are added: decodes never are.
@@ -18,7 +18,7 @@
 // period brings comes as one alert, so a busy band doesn't chatter.
 //
 // How it reaches you: the needed sound, and then VoiceOver's
-// announcement if Solid Copy is in front, or a Mac notification (which
+// announcement if Clearcopy is in front, or a Mac notification (which
 // VoiceOver reads) if another app is. macOS asks once to allow Solid
 // Copy's notifications. Each alert is listed in Window > Activity too.
 // (The author chose sound and notification, 22 November 2026.)
@@ -102,7 +102,7 @@ final class WSJTXAlerts {
 
     static func key(_ decode: WSJTXDecode) -> String { "\(decode.milliseconds) \(decode.df) \(decode.text)" }
 
-    // Spoken if Solid Copy is in front (VoiceOver only speaks for the app
+    // Spoken if Clearcopy is in front (VoiceOver only speaks for the app
     // in front); otherwise a notification, which VoiceOver reads.
     static func sayOrNotify(_ text: String) {
         if NSApp.isActive { return Speaker.announce(text) }
@@ -115,7 +115,7 @@ final class WSJTXAlerts {
             Task { @MainActor in
                 Activity.shared.record("WSJT-X", "Alerts", ok: false,
                                        latest: "Couldn't show a notification: \(error.localizedDescription). "
-                                       + "Allow Solid Copy in System Settings > Notifications.")
+                                       + "Allow Clearcopy in System Settings > Notifications.")
             }
         }
     }
@@ -126,8 +126,8 @@ final class WSJTXAlerts {
             guard !granted else { return }
             Task { @MainActor in
                 Activity.shared.record("WSJT-X", "Alerts", ok: false,
-                                       latest: "Notifications are off for Solid Copy, so alerts with another app in front "
-                                       + "are only a sound. System Settings > Notifications > Solid Copy turns them on.")
+                                       latest: "Notifications are off for Clearcopy, so alerts with another app in front "
+                                       + "are only a sound. System Settings > Notifications > Clearcopy turns them on.")
             }
         }
     }

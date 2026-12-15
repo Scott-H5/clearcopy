@@ -3,14 +3,14 @@
 # then, if they're there, against the author's real card folder and SQL log file,
 # both only read: the cards are copied into a throwaway folder.
 #   bash tools/check-cards.sh [card folder] [log file.sql]
-# With no log file, it uses SOLID_COPY_SQL_LOG from tools/checks.local
+# With no log file, it uses CLEARCOPY_SQL_LOG from tools/checks.local
 # (see check-import-export.sh), or skips the real-cards checks.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f tools/checks.local ] && . tools/checks.local
 CARDS="${1:-$HOME/Downloads/QSL Cards}"
 # A path that can't exist when there's no log, so those checks are skipped.
-LOG="${2:-${SOLID_COPY_SQL_LOG:-/dev/null/no-log}}"
+LOG="${2:-${CLEARCOPY_SQL_LOG:-/dev/null/no-log}}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 xcrun swiftc Sources/Activity/*.swift -swift-version 5 Sources/Model/*.swift Sources/Import/*.swift Sources/Accessibility/*.swift \

@@ -273,7 +273,7 @@ final class BandConditionsSource {
     // Swappable for the checks.
     var fetch: () async throws -> Data = {
         var request = URLRequest(url: BandConditions.url, timeoutInterval: 20)
-        request.setValue("Solid Copy", forHTTPHeaderField: "User-Agent")
+        request.setValue("Clearcopy", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw DatabaseError(message: "hamqsl.com didn't send the solar data.")
@@ -286,7 +286,7 @@ final class BandConditionsSource {
     var fetchNOAA: () async -> (flux: Data?, k: Data?) = {
         @Sendable func get(_ url: URL) async -> Data? {
             var request = URLRequest(url: url, timeoutInterval: 20)
-            request.setValue("Solid Copy", forHTTPHeaderField: "User-Agent")
+            request.setValue("Clearcopy", forHTTPHeaderField: "User-Agent")
             guard let (data, response) = try? await URLSession.shared.data(for: request),
                   (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
             return data

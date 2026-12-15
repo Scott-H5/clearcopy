@@ -6,7 +6,7 @@
 // Plan (Command-6) shows one as a table; the out-of-band warning
 // (BandWarning.swift) checks the radio against it.
 //
-// Like contests, band plans are plain text files, in Solid Copy's Band
+// Like contests, band plans are plain text files, in Clearcopy's Band
 // Plans folder (Settings > Band Plan > Show Band Plan Files), so another
 // country's plan, or a change in the rules, needs no new version of Solid
 // Copy. The United States plan is written there the first time, from
@@ -329,8 +329,8 @@ enum BandPlanList {
 
     static func folder(in base: URL) -> URL { base.appendingPathComponent("Band Plans", isDirectory: true) }
 
-    // Solid Copy's own files. Each is written once; when a new version of
-    // Solid Copy has a newer one, it replaces the old only if you haven't
+    // Clearcopy's own files. Each is written once; when a new version of
+    // Clearcopy has a newer one, it replaces the old only if you haven't
     // changed it (its SHA-256 still matches what was written), and a file
     // you deleted stays deleted. ".written" lists each file given and the
     // SHA-256 of the version given.
@@ -407,7 +407,7 @@ enum BandPlanList {
 
     static func load() -> Loaded {
         guard let base = try? LogList.baseFolder() else {
-            return Loaded(plans: [], problems: ["Solid Copy's folder couldn't be found."])
+            return Loaded(plans: [], problems: ["Clearcopy's folder couldn't be found."])
         }
         return load(from: folder(in: base))
     }

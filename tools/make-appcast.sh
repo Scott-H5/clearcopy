@@ -1,5 +1,5 @@
 #!/bin/bash
-# Writes appcast.xml, the feed Solid Copy's updater reads
+# Writes appcast.xml, the feed Clearcopy's updater reads
 # (Sources/App/Updates.swift, Sparkle), for the release in build/release:
 #
 #   bash tools/make-appcast.sh release-notes-1.6.5.md [base URL]
@@ -19,14 +19,14 @@ cd "$(dirname "$0")/.."
 NOTES="${1:-}"
 [ -f "$NOTES" ] || { echo "Usage: bash tools/make-appcast.sh <release notes .md> [base URL]" >&2; exit 2; }
 OUT="build/release"
-APP="$OUT/Solid Copy.app"
+APP="$OUT/Clearcopy.app"
 [ -d "$APP" ] || { echo "No release in $OUT: run release.sh first." >&2; exit 1; }
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")"
 MINIMUM="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")"
-UPDATE="$OUT/Solid-Copy-$VERSION-$BUILD-update.zip"
+UPDATE="$OUT/Clearcopy-$VERSION-$BUILD-update.zip"
 [ -f "$UPDATE" ] || { echo "No update zip ($UPDATE): run release.sh again." >&2; exit 1; }
-BASE="${2:-https://github.com/Scott-H5/solid-copy/releases/download/v$VERSION}"
+BASE="${2:-https://github.com/Scott-H5/clearcopy/releases/download/v$VERSION}"
 
 SIGN="$(find build -path '*artifacts/sparkle/Sparkle/bin/sign_update' -type f | head -1)"
 [ -n "$SIGN" ] || { echo "Sparkle's sign_update isn't here: run build.sh once to fetch Sparkle." >&2; exit 1; }
@@ -44,9 +44,9 @@ cat > "$OUT/appcast.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
-    <title>Solid Copy</title>
+    <title>Clearcopy</title>
     <item>
-      <title>Solid Copy $VERSION</title>
+      <title>Clearcopy $VERSION</title>
       <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
       <sparkle:version>$BUILD</sparkle:version>
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>

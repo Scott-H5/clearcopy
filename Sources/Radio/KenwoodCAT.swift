@@ -8,9 +8,9 @@
 // The format: a command is two letters, its value, and a ";". A question is
 // the two letters and ";", and the radio answers with the same two letters
 // and the value, then ";" ("FA;" -> "FA00014060000;"). A setting gets no
-// answer, so a "?;" means the radio didn't understand it. Solid Copy adds
+// answer, so a "?;" means the radio didn't understand it. Clearcopy adds
 // "ID;" after each change: the radio answers "ID" once it has taken the
-// change, so Solid Copy knows the change arrived (the KX3 ignores a change
+// change, so Clearcopy knows the change arrived (the KX3 ignores a change
 // that isn't followed by a question, found with Radio > Record Radio Log,
 // 15 November 2026).
 //
@@ -248,7 +248,7 @@ enum KenwoodCAT {
             }
         case ("T", 2):
             // Transmit, only for a program sharing the radio (RigctlServer),
-            // never for Solid Copy's own keys. hamlib's values: 0 receive, 1
+            // never for Clearcopy's own keys. hamlib's values: 0 receive, 1
             // transmit, 2 from the microphone, 3 from the data input.
             // TS-590: TX0 sends the microphone, TX1 the data input (the USB
             // audio a digital-mode program plays), so 1 and 3 are TX1. The

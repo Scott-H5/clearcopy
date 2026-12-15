@@ -1,6 +1,6 @@
 // FirstRunSheet.swift
 //
-// The setup sheet shown the first time Solid Copy opens with no callsign in
+// The setup sheet shown the first time Clearcopy opens with no callsign in
 // the profile in use (AppDelegate calls offerIfNeeded at launch). It asks
 // for three things: your callsign, your name and your grid square.
 //

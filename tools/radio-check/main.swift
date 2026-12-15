@@ -7,7 +7,7 @@
 // so they never disturb a rigctld or a radio in use:
 //   - frequency, band, mode and power in ADIF's terms;
 //   - talking to a rigctld, and telling "not running" from "not answering";
-//   - Solid Copy connecting to a rigctld, reconnecting when it stops and
+//   - Clearcopy connecting to a rigctld, reconnecting when it stops and
 //     starts again, and saying so once each;
 //   - the logging form filling in from the radio, and keeping what you type;
 //   - tuning, mode, filter, keyer, the receive settings, RIT and its
@@ -315,7 +315,7 @@ MainActor.assumeIsolated {
     startDummy()
     RunLoop.main.run(until: Date().addingTimeInterval(1))
     monitor.use(Settings.currentRadio)
-    check(waitFor("connected") { monitor.reading != nil }, "Solid Copy connects to the rigctld at 127.0.0.1:4600")
+    check(waitFor("connected") { monitor.reading != nil }, "Clearcopy connects to the rigctld at 127.0.0.1:4600")
     check(monitor.reading?.hertz == 145_000_000 && monitor.reading?.mode == "FM", "the dummy radio reads 145 MHz, FM")
     check(waitFor("form") { field("Band")?.stringValue == "2m" } && field("Mode")?.stringValue == "FM"
           && field("Frequency (MHz)")?.stringValue == "145.000", "the form fills in band, mode and frequency")
@@ -504,7 +504,7 @@ MainActor.assumeIsolated {
     // Dual watch.
     onAndOff("dual watch", monitor.toggleDualWatch) { $0.dualWatch }
 
-    // Band up and down. The dummy radio has no band keys, so Solid Copy
+    // Band up and down. The dummy radio has no band keys, so Clearcopy
     // tunes: up to 17 meters' usual CW spot, then back down to where it
     // was on 20.
     let on20 = monitor.reading?.hertz
@@ -526,11 +526,11 @@ MainActor.assumeIsolated {
     RadioMonitor.tone = { tones.append($0) }
     check(Tone.wav([440]).count > 44 && Tone.wav([440]).prefix(4) == Data("RIFF".utf8), "the tones are made as WAV audio")
 
-    // The rigctld you run stops: Solid Copy notices, and connects again
+    // The rigctld you run stops: Clearcopy notices, and connects again
     // when it's back. (Its lost and back tones are checked just below.)
     let tonesBefore = tones.count
     stopDummy()
-    check(waitFor("noticed") { monitor.reading == nil }, "Solid Copy notices its rigctld stopped")
+    check(waitFor("noticed") { monitor.reading == nil }, "Clearcopy notices its rigctld stopped")
     startDummy()
     check(waitFor("back", seconds: 20) { monitor.reading != nil }, "and connects again when it's back")
     check(Array(tones.dropFirst(tonesBefore)) == [.radioLost, .radioBack],
@@ -544,7 +544,7 @@ MainActor.assumeIsolated {
 
     monitor.stop()
     check((try? RigctldClient(host: "127.0.0.1", port: 4600).reading()) != nil,
-          "stopping (as Solid Copy quits) leaves a rigctld you run alone")
+          "stopping (as Clearcopy quits) leaves a rigctld you run alone")
 
     // Two radios with one name (the same model twice, or a radio added
     // again) are told apart by port, and a pop-up keeps both.
@@ -569,7 +569,7 @@ MainActor.assumeIsolated {
     check(popUp.numberOfItems == 4 && popUp.titleOfSelectedItem == "No Radio", "a pop-up of them keeps every one")
 
     // A radio with only its maker chosen: a pretend TS-890S on a pretend
-    // serial port, answering as hamlib says one does. Solid Copy asks it
+    // serial port, answering as hamlib says one does. Clearcopy asks it
     // which model it is, says "connected" with its name, and saves it.
     let radioPort = posix_openpt(O_RDWR | O_NOCTTY)
     check(radioPort >= 0 && grantpt(radioPort) == 0 && unlockpt(radioPort) == 0, "a pretend TS-890S's serial port")
@@ -613,7 +613,7 @@ MainActor.assumeIsolated {
     // built-in driver. The trouble is said once, however long it goes on.
     let silentPort = posix_openpt(O_RDWR | O_NOCTTY)
     check(silentPort >= 0 && grantpt(silentPort) == 0 && unlockpt(silentPort) == 0, "a pretend silent serial port")
-    // Something must read what Solid Copy writes to the port, as a real
+    // Something must read what Clearcopy writes to the port, as a real
     // adapter's chip does: the write waits (tcdrain) until it's read.
     Thread.detachNewThread {
         var sink = [UInt8](repeating: 0, count: 64)

@@ -6,7 +6,7 @@
 // What an ADIF file looks like:
 //
 //   Some header text, which can say anything.
-//   <ADIF_VER:5>3.1.5 <PROGRAMID:10>Solid Copy <EOH>
+//   <ADIF_VER:5>3.1.5 <PROGRAMID:9>Clearcopy <EOH>
 //   <CALL:4>W1AW <QSO_DATE:8>20261114 <TIME_ON:6>143205 <NAME:5>Hiram <EOR>
 //   <CALL:5>K1ABC ... <EOR>
 //
@@ -18,7 +18,7 @@
 // Lengths are counted in bytes of UTF-8 text. ADIF's own rules say
 // characters, and say plain ADI files are ASCII only, but most programs
 // write UTF-8 and count bytes (WSJT-X, for example). For ordinary English
-// letters the two are the same. Solid Copy writes and reads bytes, so its
+// letters the two are the same. Clearcopy writes and reads bytes, so its
 // own files always round-trip, accents included.
 
 import Foundation
@@ -32,7 +32,7 @@ enum ADIFImport {
     }
 
     // Reads every contact in an ADIF file. `leftOut` lists the names of
-    // fields Solid Copy doesn't have yet, which weren't imported.
+    // fields Clearcopy doesn't have yet, which weren't imported.
     static func read(_ data: Data) -> (contacts: [QSO], unreadable: Int, leftOut: [String]) {
         var contacts: [QSO] = []
         var unreadable = 0
@@ -111,7 +111,7 @@ enum ADIFImport {
             default:
                 break
             }
-            // ADIF writes line breaks as CR LF; Solid Copy keeps just LF.
+            // ADIF writes line breaks as CR LF; Clearcopy keeps just LF.
             if field.multiline {
                 value = value.replacingOccurrences(of: "\r\n", with: "\n")
             }

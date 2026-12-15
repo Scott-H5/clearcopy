@@ -14,7 +14,7 @@
 //   - One contact per INSERT. A contact already in the logbook fails with
 //     a reason that says "duplicate".
 //   - Every app must name itself in its User-Agent (OneByOneUpload
-//     sends "SolidCopy/<version>", nothing about you).
+//     sends "Clearcopy/<version>", nothing about you).
 // A logbook is for one callsign, so the contact's station callsign must be
 // that logbook's (QRZ refuses it otherwise, and says so).
 
@@ -64,7 +64,7 @@ enum QRZLogbook {
     //   "QRZ Internal Error: Unable to add QSO to database.&EXTENDED=add_qso: outside date range,"
     // (16 November 2026, for contacts older than the logbook's start).
     // The EXTENDED part is the real reason; the rest is QRZ's wrapping.
-    // Reasons Solid Copy knows are said in its own words, saying what to
+    // Reasons Clearcopy knows are said in its own words, saying what to
     // do; others are passed on, tidied.
     static func plainReason(_ raw: String) -> String {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -1,14 +1,14 @@
 // BackupsSettingsViewController.swift
 //
 // Settings > Backups: a second folder for backups (Backups.swift).
-//   - A note on what Solid Copy keeps beside the log (the newest 20
+//   - A note on what Clearcopy keeps beside the log (the newest 20
 //     backups) and why a second folder helps (losing the Mac or its drive).
 //   - The folder in use, or "none", and when the last copy went there.
-//   - While Solid Copy is open, back up: Never, Every hour, Every 4 hours
+//   - While Clearcopy is open, back up: Never, Every hour, Every 4 hours
 //     (the starting choice), Once a day; only if the log changed.
 //   - Choose Backup Folder… (an Open dialog; New Folder makes one; iCloud
 //     Drive is in its sidebar), Stop Using This Folder, Back Up Now.
-// A copy goes there when Solid Copy opens, on the schedule, when it quits
+// A copy goes there when Clearcopy opens, on the schedule, when it quits
 // (if the log changed), and with Back Up Now. Escape closes Settings.
 
 import AppKit
@@ -31,19 +31,19 @@ final class BackupsSettingsViewController: NSViewController {
         let heading = NSTextField(labelWithString: "Backups")
         heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize + 1)
         let note = NSTextField(wrappingLabelWithString:
-            "Solid Copy backs up the log each time it opens, and before imports, keeping the newest 20 beside "
+            "Clearcopy backs up the log each time it opens, and before imports, keeping the newest 20 beside "
             + "the log. Those are lost with this Mac or its drive, so choose a second folder too, such as one in "
-            + "iCloud Drive or on another disk. A copy goes there when Solid Copy opens, on the schedule below "
+            + "iCloud Drive or on another disk. A copy goes there when Clearcopy opens, on the schedule below "
             + "while it's open, when it quits, and with File > Back Up Now; the newest 20 are kept, with your "
             + "scanned cards. The schedule and quitting only back up if the log changed. Nothing is said when "
             + "it works.")
         note.preferredMaxLayoutWidth = 520
         status.preferredMaxLayoutWidth = 520
         scheduleMenu.addItems(withTitles: Settings.backupScheduleChoices.map(\.title))
-        scheduleMenu.setAccessibilityLabel("While Solid Copy is open, back up")
+        scheduleMenu.setAccessibilityLabel("While Clearcopy is open, back up")
         scheduleMenu.target = self
         scheduleMenu.action = #selector(scheduleChanged(_:))
-        let scheduleRow = NSStackView(views: [FieldLabel("While Solid Copy is open, back up"), scheduleMenu])
+        let scheduleRow = NSStackView(views: [FieldLabel("While Clearcopy is open, back up"), scheduleMenu])
         scheduleRow.spacing = 8
         chooseButton.target = self
         chooseButton.action = #selector(choose(_:))

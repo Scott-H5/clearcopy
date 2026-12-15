@@ -1,11 +1,11 @@
 #!/bin/bash
 # release.sh
 #
-# Makes the download: a Release build of Solid Copy, signed with your
+# Makes the download: a Release build of Clearcopy, signed with your
 # Developer ID, sent to Apple to be notarized (checked for malware, so
 # people can open it without warnings), then packed as a zip with a
-# checksum in build/release/. The zip holds one folder, "Solid Copy
-# <version>", with the app and "Solid Copy Read Me.html" side by side,
+# checksum in build/release/. The zip holds one folder, "Clearcopy
+# <version>", with the app and "Clearcopy Read Me.html" side by side,
 # so the Read Me is the first thing people find when they unzip it. It doesn't upload anything; you publish the
 # zip yourself, on GitHub.
 #
@@ -41,11 +41,11 @@ fi
 
 # The Read Me, fresh (it's also copied into the app, for Help > Solid
 # Copy Help). It's always made from the public repo's README.md, beside
-# this folder in ~/dev/solid-copy-public when you release from the
+# this folder in ~/dev/clearcopy-public when you release from the
 # private one: the private README has personal details (a town) that
 # don't belong in a download. Run from the public repo, that path is
 # its own README.
-README_SOURCE="../solid-copy-public/README.md"
+README_SOURCE="../clearcopy-public/README.md"
 [ -f "$README_SOURCE" ] || README_SOURCE="README.md"
 bash tools/make-readme-html.sh "$README_SOURCE"
 
@@ -56,14 +56,14 @@ OUT="build/release"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 xcodebuild -quiet \
-  -project SolidCopy.xcodeproj -scheme SolidCopy -configuration Release \
+  -project Clearcopy.xcodeproj -scheme Clearcopy -configuration Release \
   -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath "$OUT/derived" \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="$TEAM" \
   CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS="--timestamp" \
   build
 
-APP="$OUT/Solid Copy.app"
-ditto "$OUT/derived/Build/Products/Release/SolidCopy.app" "$APP"
+APP="$OUT/Clearcopy.app"
+ditto "$OUT/derived/Build/Products/Release/Clearcopy.app" "$APP"
 
 # Check the signature before sending anything to Apple.
 # Sparkle's helpers come signed ad hoc: signed with your Developer ID
@@ -74,7 +74,7 @@ codesign --verify --deep --strict --verbose=2 "$APP"
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")"
-ZIP="$OUT/Solid-Copy-$VERSION-$BUILD.zip"
+ZIP="$OUT/Clearcopy-$VERSION-$BUILD.zip"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
 # Notarize. Apple's answer is printed; "Accepted" is the one that counts.
@@ -93,10 +93,10 @@ fi
 xcrun stapler staple "$APP"
 spctl --assess --type execute --verbose=2 "$APP"
 rm -f "$ZIP"
-FOLDER="$OUT/Solid Copy $VERSION"
+FOLDER="$OUT/Clearcopy $VERSION"
 mkdir -p "$FOLDER"
-ditto "$APP" "$FOLDER/Solid Copy.app"
-cp "macOS/Solid Copy Read Me.html" "$FOLDER/"
+ditto "$APP" "$FOLDER/Clearcopy.app"
+cp "macOS/Clearcopy Read Me.html" "$FOLDER/"
 ditto -c -k --keepParent "$FOLDER" "$ZIP"
 shasum -a 256 "$ZIP" > "$ZIP.sha256"
 
@@ -104,7 +104,7 @@ shasum -a 256 "$ZIP" > "$ZIP.sha256"
 # app alone at the top of a zip, as Sparkle expects; the zip above, with
 # the Read Me, is for downloading by hand. tools/make-appcast.sh signs it
 # and writes the feed, once the release notes are written.
-UPDATE="$OUT/Solid-Copy-$VERSION-$BUILD-update.zip"
+UPDATE="$OUT/Clearcopy-$VERSION-$BUILD-update.zip"
 ditto -c -k --keepParent "$APP" "$UPDATE"
 
 echo

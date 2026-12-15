@@ -1,8 +1,8 @@
 // Contest.swift
 //
 // Contests, defined in plain text files (CLAUDE.md, item 7), so a rule
-// change or a new contest needs no new version of Solid Copy: edit or add
-// a file in the Contests folder (File > Show Contest Files). Solid Copy
+// change or a new contest needs no new version of Clearcopy: edit or add
+// a file in the Contests folder (File > Show Contest Files). Clearcopy
 // reads them each time it needs them. Field Day's file is written there
 // the first time, as a working example; a README there explains the
 // format. (the author, 17 November 2026.)
@@ -196,7 +196,7 @@ struct Contest: Equatable {
     ]
 
     // A contest from a file's text, or the problems that stop it being
-    // one (said in Solid Copy, in words, with the line).
+    // one (said in Clearcopy, in words, with the line).
     static func parse(_ text: String, knownFields: Set<String>) -> Result<Contest, ContestFileError> {
         var values: [String: String] = [:]
         for (number, raw) in text.components(separatedBy: .newlines).enumerated() {
@@ -221,7 +221,7 @@ struct Contest: Equatable {
             for word in (values[key] ?? "").split(separator: ",")
                 .map({ $0.trimmingCharacters(in: .whitespaces).lowercased() }) where !word.isEmpty {
                 guard let field = exchangeWords[word] ?? (knownFields.contains(word) ? word : nil) else {
-                    return .failure(.init("\(key) word \"\(word)\" isn't one Solid Copy knows"))
+                    return .failure(.init("\(key) word \"\(word)\" isn't one Clearcopy knows"))
                 }
                 if !fields.contains(field) { fields.append(field) }
             }
@@ -363,7 +363,7 @@ struct Contest: Equatable {
             let conditions = words.joined(separator: " ").lowercased().split(separator: "+")
                 .map { $0.trimmingCharacters(in: .whitespaces) }
             for condition in conditions where !isPointCondition(condition) {
-                return .failure(.init("points condition \"\(condition)\" isn't one Solid Copy knows "
+                return .failure(.init("points condition \"\(condition)\" isn't one Clearcopy knows "
                     + "(dx, same continent, own country, a continent such as na, cw, phone, digital, or a band such as 40m)"))
             }
             rules.append(PointRule(conditions: conditions, points: value))
@@ -379,7 +379,7 @@ struct Contest: Equatable {
         return !number.isEmpty && Double(number) != nil
     }
 
-    // The file Solid Copy would write for this contest (Save Profile as
+    // The file Clearcopy would write for this contest (Save Profile as
     // Contest…), readable by parse.
     var fileText: String {
         var lines = ["name: \(name)", "id: \(id)", "exchange: \(exchange.joined(separator: ", "))",
@@ -740,7 +740,7 @@ struct Contest: Equatable {
             default: return "RY"
             }
         }
-        var text = "START-OF-LOG: 3.0\nCREATED-BY: Solid Copy\nCONTEST: \(contest.id)\n"
+        var text = "START-OF-LOG: 3.0\nCREATED-BY: Clearcopy\nCONTEST: \(contest.id)\n"
         text += "CALLSIGN: \(token(myCall))\n"
         for (name, value) in contest.cabrilloHeader { text += "\(name): \(value)\n" }
         if let claimedScore { text += "CLAIMED-SCORE: \(claimedScore)\n" }
@@ -788,7 +788,7 @@ struct Contest: Equatable {
     // 2026): 0 points in your own country, 1 on your own continent (2
     // between North American stations), 3 on another; zones and countries
     // are multipliers on each band. CQ counts WAE countries (in Europe)
-    // as well as DXCC ones, and Solid Copy only DXCC, so a European
+    // as well as DXCC ones, and Clearcopy only DXCC, so a European
     // station's claimed score can be a little lower than CQ's.
     static let cqwwCWFile = """
     # CQ World Wide DX Contest, CW: the last full weekend of November, 0000
@@ -800,7 +800,7 @@ struct Contest: Equatable {
     # Score: 0 points in your own country, 1 on your own continent (2
     # between North American stations), 3 on another continent, times the
     # zones and countries worked on each band. CQ counts some European
-    # countries (WAE) that Solid Copy doesn't, so in Europe the claimed
+    # countries (WAE) that Clearcopy doesn't, so in Europe the claimed
     # score may be a little low; CQ's own count is what matters.
     # Submit a Cabrillo log (File > Export…, Cabrillo) at cqww.com. Check
     # the category lines below against your entry first (power: HIGH, LOW
@@ -922,7 +922,7 @@ struct Contest: Equatable {
         # a 4-character grid. Score: contacts times SPCs, plus C 5, T 10,
         # S 15 (once each), KS1KCC 25 per band, and 5 for each different
         # grid. A theme bonus and the 100-point photo bonus are added
-        # outside Solid Copy. Submit by 2359 UTC the Sunday after.
+        # outside Clearcopy. Submit by 2359 UTC the Sunday after.
         # Rules: https://www.skccgroup.com/operating_activities/QSO_Party/
         \(skccFooter)
         name: SKCC QSO Party
@@ -950,16 +950,16 @@ struct Contest: Equatable {
         """),
     ]
 
-    // Every file Solid Copy has, Field Day first. One that's new in this
+    // Every file Clearcopy has, Field Day first. One that's new in this
     // version is added to an existing Contests folder once (ContestList).
     static var startingFiles: [(file: String, text: String)] {
         [("ARRL Field Day.txt", fieldDayFile)] + skcc + [("CQ WW DX CW.txt", cqwwCWFile)]
     }
 
     static let readme = """
-    Contest files for Solid Copy
+    Contest files for Clearcopy
 
-    Each .txt file here is one contest. Solid Copy reads them when you
+    Each .txt file here is one contest. Clearcopy reads them when you
     choose File > New Contest Log…, so a change takes effect at once. One
     setting per line; a # starts a comment.
 
@@ -1026,7 +1026,7 @@ struct ContestFileError: Error, Equatable {
     init(_ message: String) { self.message = message }
 }
 
-// The contests in the Contests folder (Application Support/Solid Copy/
+// The contests in the Contests folder (Application Support/Clearcopy/
 // Contests), read fresh each time: Field Day's file and a README are
 // written there the first time. A file that can't be read is listed in
 // `problems`, with why, and left out.
@@ -1066,7 +1066,7 @@ enum ContestList {
         return loaded
     }
 
-    // Solid Copy's own contest files, each written once: all of them in
+    // Clearcopy's own contest files, each written once: all of them in
     // a new folder, and in an existing one only those it hasn't had yet
     // (the SKCC files, new in 1.6), so a file you deleted or changed is
     // left alone. ".written" in the folder lists the files given so far;
@@ -1090,7 +1090,7 @@ enum ContestList {
             else { continue }
             try? Data(file.text.utf8).write(to: url)
         }
-        // The README is Solid Copy's: it's brought up to date whenever it
+        // The README is Clearcopy's: it's brought up to date whenever it
         // differs from this version's.
         let readmeURL = folder.appendingPathComponent("README.txt")
         if (try? Data(contentsOf: readmeURL)) != Data(Contest.readme.utf8) {
@@ -1105,7 +1105,7 @@ enum ContestList {
         try? Data((written.sorted().joined(separator: "\n") + "\n").utf8).write(to: listURL)
     }
 
-    // The contests in Solid Copy's own folder.
+    // The contests in Clearcopy's own folder.
     static func load() -> Loaded {
         guard let base = try? LogList.baseFolder() else { return Loaded(contests: [], problems: []) }
         return load(from: folder(in: base))

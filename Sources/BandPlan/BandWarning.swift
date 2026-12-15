@@ -1,7 +1,7 @@
 // BandWarning.swift
 //
 // The out-of-band warning (v1.6 item 5): when the radio settles outside
-// your privileges, or in a mode your class may not use there, Solid Copy
+// your privileges, or in a mode your class may not use there, Clearcopy
 // plays the warning sound and says so, once:
 //
 //   "Outside your Extra privileges: 14.3520 MHz. Nearest: 14.225 to 14.350."
@@ -15,7 +15,7 @@
 // The radio's mode: CW, data (its data modes, or any mode while WSJT-X
 // has said what it's doing in the last 2 minutes, since many run FT8 in
 // plain USB), or phone. It warns about where you are, not what you
-// transmit: Solid Copy can't tell a contact from listening.
+// transmit: Clearcopy can't tell a contact from listening.
 //
 // Needs a license class (Settings > Band Plan), and can be turned off
 // there. The plan is read from its file when settings change.

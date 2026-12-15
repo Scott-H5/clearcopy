@@ -7,8 +7,8 @@
 // November 2026; it replaced the old realtime.php, which is closed to new
 // programs):
 //   - You make a token on clublog.org: Settings, the API tab, a label,
-//     Create token. It's shown once, so copy it then. Solid Copy keeps it
-//     in the Keychain ("Solid Copy: Club Log"). No developer key is needed.
+//     Create token. It's shown once, so copy it then. Clearcopy keeps it
+//     in the Keychain ("Clearcopy: Club Log"). No developer key is needed.
 //   - Each request carries "Authorization: Bearer <token>".
 //   - One contact: POST https://clublog.org/api/v1/qso, JSON
 //     {"call": your callsign, "adif": one ADIF record}. Your callsign must
@@ -17,13 +17,13 @@
 //     "updated", 422 refused (the reason in "message"), 401 token not
 //     accepted, 403 callsign not on the account, 429 too many requests.
 //   - Limits: 60 requests a minute, 10,000 contacts a day, per account.
-//     Solid Copy waits 1.1 seconds between contacts, so it can't go over.
+//     Clearcopy waits 1.1 seconds between contacts, so it can't go over.
 //   - A program that keeps sending a failing request can have your
 //     internet address blocked for a while. So 401, 403 and 429 stop the
 //     upload, and only 429 and Club Log's own errors are tried again
 //     later.
 //   - A token made with "Test mode" ticked checks contacts without keeping
-//     them, and answers with no qsoid. Solid Copy stops then, marks
+//     them, and answers with no qsoid. Clearcopy stops then, marks
 //     nothing, and says so, rather than marking contacts Club Log doesn't
 //     have.
 // The callsign sent is the contact's own station callsign ("My callsign"),

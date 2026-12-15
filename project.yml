@@ -1,7 +1,7 @@
 # project.yml
 #
-# Describes the Solid Copy app for XcodeGen, which turns this file into an
-# Xcode project (SolidCopy.xcodeproj). The Xcode project is generated, not
+# Describes the Clearcopy app for XcodeGen, which turns this file into an
+# Xcode project (Clearcopy.xcodeproj). The Xcode project is generated, not
 # stored in git: edit this file instead. build.sh regenerates the project
 # every time it builds.
 #
@@ -9,7 +9,7 @@
 # to read or review. This file is short, has comments, and is easy to
 # change with a text editor. Crystal Set uses the same approach.
 
-name: SolidCopy
+name: Clearcopy
 
 options:
   # The oldest macOS version the app runs on.
@@ -19,7 +19,7 @@ options:
 # Outside code (docs/CREDITS.md; CLAUDE.md's rule: maintained, from its
 # real source, version pinned, free to use and redistribute).
 packages:
-  # Sparkle: checks for a new version of Solid Copy and installs it
+  # Sparkle: checks for a new version of Clearcopy and installs it
   # (Updates.swift). MIT licence. Pinned to one release; to move to a
   # newer one, change it here and read its release notes first.
   Sparkle:
@@ -34,7 +34,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
 
 targets:
-  SolidCopy:
+  Clearcopy:
     type: application
     platform: macOS
     sources:
@@ -45,17 +45,17 @@ targets:
         # copy into the app. They're named in the settings below instead.
         # Everything else here is copied in: J38Key.jpg is the card
         # picture anyone can use (docs/CREDITS.md says where it's from).
-        excludes: [Info.plist, SolidCopy.entitlements]
+        excludes: [Info.plist, Clearcopy.entitlements]
     dependencies:
       - package: Sparkle
     # Creates a scheme, which xcodebuild needs to build the target. The UI
     # tests (the accessibility audit, run by audit.sh) belong to it.
     scheme:
-      testTargets: [SolidCopyUITests]
+      testTargets: [ClearcopyUITests]
     settings:
       base:
-        # Built as SolidCopy.app; build.sh installs it as "Solid Copy.app".
-        PRODUCT_NAME: SolidCopy
+        # Built as Clearcopy.app; build.sh installs it as "Clearcopy.app".
+        PRODUCT_NAME: Clearcopy
         PRODUCT_BUNDLE_IDENTIFIER: io.github.scott-h5.solidcopy
         MARKETING_VERSION: "1.6.5"
         CURRENT_PROJECT_VERSION: "14"
@@ -65,21 +65,21 @@ targets:
         # the App Store, and recommends for all. On from the start, so the
         # app can be shared or sold later without rework.
         ENABLE_HARDENED_RUNTIME: YES
-        # The App Sandbox, and the permissions Solid Copy needs. See the
+        # The App Sandbox, and the permissions Clearcopy needs. See the
         # comments in that file.
-        CODE_SIGN_ENTITLEMENTS: macOS/SolidCopy.entitlements
+        CODE_SIGN_ENTITLEMENTS: macOS/Clearcopy.entitlements
         # The app icon: the AppIcon set in macOS/Assets.xcassets, drawn by
         # tools/make-icon.sh.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
   # Apple's automatic accessibility audit of every screen (see audit.sh).
   # Not part of the app: a separate test bundle that drives it.
-  SolidCopyUITests:
+  ClearcopyUITests:
     type: bundle.ui-testing
     platform: macOS
     sources: [UITests]
     dependencies:
-      - target: SolidCopy
+      - target: Clearcopy
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.scott-h5.solidcopy.uitests

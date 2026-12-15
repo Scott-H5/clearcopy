@@ -15,7 +15,7 @@
 //   - the label people see and hear ("Grid square"),
 //   - the group it's shown under in Edit Contact,
 //   - whether it can hold more than one line (Notes, Address),
-//   - whether Edit Contact shows it (not for fields Solid Copy keeps up
+//   - whether Edit Contact shows it (not for fields Clearcopy keeps up
 //     itself, such as a scanned card's file).
 //
 // The order here is the order fields appear in Edit Contact and the
@@ -151,7 +151,7 @@ struct LogField {
         LogField(adif: "qslmsg_rcvd", label: "Their card's message", group: .qsl, multiline: true),
         // A scanned card (QSLCards.swift): its file in the QSL Cards
         // folder beside the log, and the text the scan holds, so a search
-        // finds it. Solid Copy's own fields (ADIF has none for these).
+        // finds it. Clearcopy's own fields (ADIF has none for these).
         LogField(adif: "app_solidcopy_qsl_card", label: "Scanned card", group: .qsl, editable: false),
         LogField(adif: "app_solidcopy_card_text", label: "Card text", group: .qsl, multiline: true, editable: false),
         LogField(adif: "lotw_qsl_sent", label: "Uploaded to LoTW", group: .qsl),
@@ -204,7 +204,7 @@ struct LogField {
     private static let multilineOnForm: Set<String> = ["notes"]
 
     // The club membership numbers: SKCC, FISTS, LICW, CWops and your own
-    // club fields. A member keeps their number, so Solid Copy fills these
+    // club fields. A member keeps their number, so Clearcopy fills these
     // in from the last contact with the same call (ClubNumbers.swift).
     static let clubNumberFields: [String] = ["skcc", "fists", "app_solidcopy_licw", "app_solidcopy_cwops"]
         + (1...clubSlots).map { "app_solidcopy_club\($0)" }
@@ -234,7 +234,7 @@ enum ClubNames {
         return names.indices.contains(slot - 1) ? names[slot - 1] : ""
     }
 
-    // The built-in field a club name means, if it's one Solid Copy has
+    // The built-in field a club name means, if it's one Clearcopy has
     // already ("LICW #696" is LICW number), so a club field isn't made
     // for it twice. Nil for any other club.
     static func builtInField(for name: String) -> String? {

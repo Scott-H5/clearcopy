@@ -17,7 +17,7 @@
 // and when it's over: arrived ("Rotor at 285 degrees, west"), stopped
 // short (a rotor that stalls, or hits its stop), or still turning after
 // 3 minutes. Each turn is also a line in Window > Activity, since speech
-// is only heard while Solid Copy is in front.
+// is only heard while Clearcopy is in front.
 //
 // The network calls run one at a time on a background queue, each with a
 // time limit, so a stuck rotctld never freezes the app. If rotctld
@@ -48,7 +48,7 @@ final class RotorControl {
         var client: RotctldClient?
     }
     private let worker = Worker()
-    private let queue = DispatchQueue(label: "Solid Copy rotor")
+    private let queue = DispatchQueue(label: "Clearcopy rotor")
 
     // The turn being watched, if any.
     private struct Turn {

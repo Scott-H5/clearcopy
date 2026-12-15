@@ -72,7 +72,7 @@ extension Settings {
     }
 
     // Your picture, made ready when chosen (ElectronicCard.preparedPicture):
-    // Application Support/Solid Copy/Card Picture.jpg. Nil if there's none.
+    // Application Support/Clearcopy/Card Picture.jpg. Nil if there's none.
     static var cardPictureFile: URL? {
         guard let url = try? LogList.baseFolder().appendingPathComponent("Card Picture.jpg"),
               FileManager.default.fileExists(atPath: url.path) else { return nil }

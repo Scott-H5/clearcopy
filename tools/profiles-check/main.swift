@@ -36,7 +36,7 @@ MainActor.assumeIsolated {
     check(profiles.map(\.name) == ["Home", "Portable"], "old settings become Home, and Portable is added")
     let home = profiles[0]
 
-    // Settings > Profiles follows the profile in use when Solid Copy
+    // Settings > Profiles follows the profile in use when Clearcopy
     // changes it (opening a contest log brings back its profile), and the
     // name field renames the profile the pop-up shows (23 November 2026:
     // the page showed one profile's name with another in the pop-up).

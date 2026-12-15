@@ -1,8 +1,8 @@
 #!/bin/bash
 # tools/make-readme-html.sh
 #
-# Turns README.md into macOS/Solid Copy Read Me.html: the Read Me that
-# Help > Solid Copy Help opens (it's copied into the app, as everything
+# Turns README.md into macOS/Clearcopy Read Me.html: the Read Me that
+# Help > Clearcopy Help opens (it's copied into the app, as everything
 # in macOS/ is) and that release.sh puts beside the app in the download.
 #
 # Why HTML: in Safari, VoiceOver can move by heading (VO-Command-H) and
@@ -21,8 +21,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-OUT="macOS/Solid Copy Read Me.html"
-REPO="https://github.com/Scott-H5/solid-copy"
+OUT="macOS/Clearcopy Read Me.html"
+REPO="https://github.com/Scott-H5/clearcopy"
 SOURCE="${1:-README.md}"
 [ -f "$SOURCE" ] || { echo "No README at $SOURCE." >&2; exit 1; }
 
@@ -52,7 +52,7 @@ cat > "$OUT" <<HTML
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solid Copy Read Me</title>
+<title>Clearcopy Read Me</title>
 <style>
   :root { color-scheme: light dark; }
   body { font: 17px/1.5 -apple-system, system-ui, sans-serif; max-width: 46em; margin: 0 auto; padding: 1em 16px 4em; }

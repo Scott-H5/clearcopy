@@ -26,7 +26,7 @@ enum LogImport {
         // Contacts that repeat another's call and time exactly, as "CALL on
         // date at time UTC". They're imported as they are.
         var repeated: [String]
-        // Fields in the file that Solid Copy doesn't have yet, which
+        // Fields in the file that Clearcopy doesn't have yet, which
         // weren't imported (ADIF names, such as "MY_ANTENNA").
         var leftOut: [String]
     }
@@ -51,7 +51,7 @@ enum LogImport {
             return Result(format: "ADIF file", contacts: contacts, unreadable: log.unreadable,
                           repeated: repeats(in: contacts), leftOut: log.leftOut)
         }
-        throw DatabaseError(message: "Solid Copy can import ADIF files (.adi or .adif), ADX files (.adx) and "
+        throw DatabaseError(message: "Clearcopy can import ADIF files (.adi or .adif), ADX files (.adx) and "
             + "log files in the SQL format (.sql). This file doesn't look like any of them.")
     }
 

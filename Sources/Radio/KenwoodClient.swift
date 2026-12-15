@@ -23,7 +23,7 @@ final class KenwoodClient: RadioLink, @unchecked Sendable {
     // so a different radio on the same port is noticed.
     private(set) var identity: RadioIdentity?
     private var asked = false
-    // Opened on the first call, and closed when the port goes or Solid Copy
+    // Opened on the first call, and closed when the port goes or Clearcopy
     // is told to disconnect (RadioMonitor does that when the port is gone).
     private var port: SerialPort?
     // Questions the radio has refused (say, the TS-590 has no RIT offset

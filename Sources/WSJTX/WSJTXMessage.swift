@@ -2,7 +2,7 @@
 //
 // WSJT-X's UDP messages: what it decodes, what it's doing, and the
 // contacts it logs, sent to 127.0.0.1 port 2237 (WSJT-X's Settings >
-// Reporting, UDP Server). Solid Copy reads them to show the decodes in a
+// Reporting, UDP Server). Clearcopy reads them to show the decodes in a
 // list VoiceOver reads (DecodesWindowController.swift), so WSJT-X can do
 // the signal work in the background.
 //
@@ -32,7 +32,7 @@ enum WSJTXMessage: Equatable {
     case clear(id: String)
     case loggedADIF(id: String, adif: String)
     case close(id: String)
-    // A type Solid Copy doesn't use (QSO Logged, WSPR, ...).
+    // A type Clearcopy doesn't use (QSO Logged, WSPR, ...).
     case other(id: String, type: UInt32)
 
     static let magic: UInt32 = 0xadbc_cbda
@@ -137,7 +137,7 @@ enum WSJTXMessage: Equatable {
         return w.data
     }
 
-    // Writes QDataStream values, for the messages Solid Copy sends WSJT-X
+    // Writes QDataStream values, for the messages Clearcopy sends WSJT-X
     // (Reply and Halt Tx), and for the check's made-up messages.
     struct Writer {
         private(set) var data = Data()
@@ -166,7 +166,7 @@ enum WSJTXMessage: Equatable {
 struct WSJTXStatus: Equatable {
     // WSJT-X's mode as ADIF names it, for the log: FT8, JT65, JT9, MSK144
     // and WSPR are ADIF modes; FT4, Q65, FST4 and JS8 are submodes of
-    // MFSK (ADIF 3.1's mode list). nil for one Solid Copy doesn't know.
+    // MFSK (ADIF 3.1's mode list). nil for one Clearcopy doesn't know.
     static func adifMode(_ mode: String) -> (mode: String, submode: String)? {
         switch mode.uppercased() {
         case "FT8", "JT65", "JT9", "MSK144", "WSPR", "JT4": return (mode.uppercased(), "")

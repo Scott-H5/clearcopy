@@ -1,6 +1,6 @@
 // LookupResult.swift
 //
-// What a callsign lookup found, in Solid Copy's own terms: ADIF field
+// What a callsign lookup found, in Clearcopy's own terms: ADIF field
 // names and values, whichever service it came from.
 
 import Foundation
