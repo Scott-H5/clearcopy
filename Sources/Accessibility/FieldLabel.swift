@@ -19,16 +19,35 @@
 import AppKit
 
 final class FieldLabel: NSView {
-    private let text: NSAttributedString
+    // The words and colon, as drawn at the current text size (TextSize.swift).
+    private var text: NSAttributedString
+    private let words: String
+    private var builtAtScale: CGFloat
 
     // A label showing `text` followed by a colon.
     init(_ text: String) {
-        self.text = NSAttributedString(string: text + ":", attributes: [
-            .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
-            // labelColor follows light and dark mode.
+        words = text + ":"
+        builtAtScale = TextSize.scale
+        self.text = FieldLabel.attributed(words)
+        super.init(frame: .zero)
+    }
+
+    // Builds the text at the current size. labelColor follows light and dark mode.
+    private static func attributed(_ words: String) -> NSAttributedString {
+        NSAttributedString(string: words, attributes: [
+            .font: TextSize.font(ofSize: NSFont.systemFontSize),
             .foregroundColor: NSColor.labelColor,
         ])
-        super.init(frame: .zero)
+    }
+
+    // Called when the text size may have changed: rebuilds the text and asks
+    // for the new space, so the label is never cut short.
+    func textSizeMayHaveChanged() {
+        guard builtAtScale != TextSize.scale else { return }
+        builtAtScale = TextSize.scale
+        text = FieldLabel.attributed(words)
+        invalidateIntrinsicContentSize()
+        needsDisplay = true
     }
 
     required init?(coder: NSCoder) { fatalError("Not used") }
@@ -42,7 +61,7 @@ final class FieldLabel: NSView {
     // Where the text's baseline is, so the label lines up with the text in
     // its field (the grid aligns rows by their first baseline).
     override var firstBaselineOffsetFromTop: CGFloat {
-        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let font = TextSize.font(ofSize: NSFont.systemFontSize)
         return ceil(font.ascender)
     }
 

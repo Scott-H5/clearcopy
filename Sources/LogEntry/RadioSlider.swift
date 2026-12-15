@@ -45,7 +45,8 @@ final class RadioSlider: NSView {
     private var shown = ""
     private var spoken = ""
 
-    private static let font = NSFont.monospacedDigitSystemFont(ofSize: 20, weight: .semibold)
+    // Read each time it's used, so it follows the text size (TextSize.swift).
+    private static var font: NSFont { TextSize.monospacedFont(ofSize: 20, weight: .semibold) }
 
     init(name: String, help: String, steps: (plain: Int, shift: Int, option: Int)) {
         self.name = name

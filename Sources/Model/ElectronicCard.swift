@@ -338,12 +338,12 @@ enum ElectronicCard {
         var total: CGFloat = 0
         for (index, line) in lines.enumerated() {
             let font: NSFont = switch line.style {
-            case .call: .boldSystemFont(ofSize: 26 * scale)
-            case .detail: .systemFont(ofSize: 10 * scale)
-            case .to: .boldSystemFont(ofSize: 13 * scale)
-            case .body: .systemFont(ofSize: 10 * scale)
-            case .message: NSFontManager.shared.convert(.systemFont(ofSize: 10 * scale), toHaveTrait: .italicFontMask)
-            case .caption: .systemFont(ofSize: 7 * scale)
+            case .call: .boldSystemFont(ofSize: 30 * scale)
+            case .detail: .systemFont(ofSize: 13 * scale)
+            case .to: .boldSystemFont(ofSize: 16 * scale)
+            case .body: .systemFont(ofSize: 13 * scale)
+            case .message: NSFontManager.shared.convert(.systemFont(ofSize: 13 * scale), toHaveTrait: .italicFontMask)
+            case .caption: .systemFont(ofSize: 9 * scale)
             }
             let text = NSAttributedString(string: line.text, attributes: [.font: font, .foregroundColor: NSColor.black])
             let height = measuredHeight(text, width: width)
