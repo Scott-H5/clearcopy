@@ -17,6 +17,7 @@ enum MainMenu {
         menuBar.addItem(submenu: appMenu(appDelegate: appDelegate))
         menuBar.addItem(submenu: fileMenu(appDelegate: appDelegate))
         menuBar.addItem(submenu: editMenu())
+        menuBar.addItem(submenu: viewMenu(appDelegate: appDelegate))
         menuBar.addItem(submenu: contactMenu(logEntry: logEntry))
         menuBar.addItem(submenu: qslMenu(logTable: logEntry.logTable, appDelegate: appDelegate))
         menuBar.addItem(submenu: appDelegate.profileMenu)
@@ -135,6 +136,28 @@ enum MainMenu {
     }
 
     // Commands for the contact being logged.
+    // View: the text size (TextSize.swift). Command-= and Command-minus, as
+    // in most Mac apps; Command-+ too, as the keyboard's + key is Shift-=.
+    private static func viewMenu(appDelegate: AppDelegate) -> NSMenu {
+        let menu = NSMenu(title: "View")
+        let bigger = menu.addItem(withTitle: "Make Text Bigger",
+                                  action: #selector(AppDelegate.makeTextBigger(_:)), keyEquivalent: "=")
+        bigger.target = appDelegate
+        let smaller = menu.addItem(withTitle: "Make Text Smaller",
+                                   action: #selector(AppDelegate.makeTextSmaller(_:)), keyEquivalent: "-")
+        smaller.target = appDelegate
+        let standard = menu.addItem(withTitle: "Standard Text Size",
+                                    action: #selector(AppDelegate.standardTextSize(_:)), keyEquivalent: "")
+        standard.target = appDelegate
+        // Command-+ as a hidden extra, as the Keyer Faster item does (AppDelegate.fillRadioMenu).
+        let plus = menu.addItem(withTitle: "Make Text Bigger", action: #selector(AppDelegate.makeTextBigger(_:)),
+                                keyEquivalent: "+")
+        plus.target = appDelegate
+        plus.isHidden = true
+        plus.allowsKeyEquivalentWhenHidden = true
+        return menu
+    }
+
     private static func contactMenu(logEntry: LogEntryViewController) -> NSMenu {
         let menu = NSMenu(title: "Contact")
 

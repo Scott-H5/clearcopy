@@ -52,6 +52,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Settings.registerDefaults()
+        // Text size: each window gets it as it's updated, so windows opened later
+        // and the log table's rows follow too (TextSize.swift).
+        NotificationCenter.default.addObserver(forName: NSWindow.didUpdateNotification, object: nil, queue: .main) { note in
+            guard let window = note.object as? NSWindow, let content = window.contentView else { return }
+            MainActor.assumeIsolated { TextSize.apply(to: content) }
+        }
         // After the first launch under the new name, say what moved (LogList.swift).
         if let notice = LogList.takeRenameNotice() {
             DispatchQueue.main.async {
@@ -282,6 +288,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // Radio Status, Reconnect and Radio Settings. Refilled when
     // Settings change.
     let radioMenu = NSMenu(title: "Radio")
+
+    // View menu: bigger or smaller text, or back to Standard. The size is
+    // kept between launches (TextSize.swift).
+    @objc func makeTextBigger(_ sender: Any?) {
+        TextSize.step += 1
+        TextSize.applyToAllWindows()
+    }
+
+    @objc func makeTextSmaller(_ sender: Any?) {
+        TextSize.step -= 1
+        TextSize.applyToAllWindows()
+    }
+
+    @objc func standardTextSize(_ sender: Any?) {
+        TextSize.step = 0
+        TextSize.applyToAllWindows()
+    }
 
     private func fillRadioMenu() {
         radioMenu.removeAllItems()
