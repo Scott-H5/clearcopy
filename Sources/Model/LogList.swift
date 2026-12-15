@@ -140,20 +140,54 @@ enum LogList {
     // Until 1.6.5 the app was called Solid Copy, and kept everything in
     // Application Support/Solid Copy. Called once at launch, before anything
     // else looks in that folder, this moves it to the new name, so the logs,
-    // QSL cards and lists come along. If the new folder already exists, or
-    // the move fails, the old folder is left alone.
+    // QSL cards and lists come along. Before the move, the whole folder is
+    // copied to a backup beside it; the backup is removed only once the move
+    // is complete and checked. If the new folder already exists, nothing
+    // happens. What happened is kept in renameNotice for a note on first launch.
+    static var renameNotice: String?
+
+    static func takeRenameNotice() -> String? {
+        defer { renameNotice = nil }
+        return renameNotice
+    }
+
     static func moveOldFolderIfNeeded() {
         let fileManager = FileManager.default
         guard let support = try? fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                  appropriateFor: nil, create: false) else { return }
         let old = support.appendingPathComponent("Solid Copy", isDirectory: true)
         let new = support.appendingPathComponent("Clearcopy", isDirectory: true)
+        let backup = support.appendingPathComponent("Solid Copy backup", isDirectory: true)
         guard fileManager.fileExists(atPath: old.path), !fileManager.fileExists(atPath: new.path) else { return }
+        // A backup left by an earlier try that didn't finish. The original
+        // folder is still in place, so it's replaced by a fresh copy.
+        try? fileManager.removeItem(at: backup)
+        do {
+            try fileManager.copyItem(at: old, to: backup)
+        } catch {
+            // The original is untouched; drop the partial copy and try again next launch.
+            try? fileManager.removeItem(at: backup)
+            renameNotice = "Clearcopy used to be called Solid Copy, and its folder couldn't be copied, so nothing was moved. Your logs are still in the Solid Copy folder and nothing was changed. Please email sc_feedback@icloud.com with the message: \(error.localizedDescription)"
+            NSLog("Clearcopy couldn't back up its Solid Copy folder: %@", error.localizedDescription)
+            return
+        }
         do {
             try fileManager.moveItem(at: old, to: new)
         } catch {
-            NSLog("Clearcopy couldn't move its folder from Solid Copy: %@", error.localizedDescription)
+            renameNotice = "Clearcopy used to be called Solid Copy, and its folder couldn't be moved, so your logs are still in the Solid Copy folder. A backup copy is in Application Support/Solid Copy backup. Please email sc_feedback@icloud.com with the message: \(error.localizedDescription)"
+            NSLog("Clearcopy couldn't move its Solid Copy folder: %@", error.localizedDescription)
+            return
         }
+        // Check the main log arrived before the backup is removed.
+        let oldLog = old.appendingPathComponent("Logbook.sqlite")
+        let movedLog = new.appendingPathComponent("Logbook.sqlite")
+        if fileManager.fileExists(atPath: oldLog.path) && !fileManager.fileExists(atPath: movedLog.path) {
+            renameNotice = "Clearcopy used to be called Solid Copy. Its folder was moved, but the main log wasn't found in the new folder, so a backup is kept in Application Support/Solid Copy backup. Please email sc_feedback@icloud.com before you change anything."
+            NSLog("Clearcopy moved its folder, but the main log was missing afterwards")
+            return
+        }
+        try? fileManager.removeItem(at: backup)
+        renameNotice = "Clearcopy used to be called Solid Copy. Your logs, QSL cards and lookup lists have moved to the new Clearcopy folder. Before the move, the app made a backup of the whole folder, and it has removed that backup now that the move is complete. Your settings are unchanged. Saved passwords move to their new names the first time they're used."
     }
 
     // Clearcopy's own folder: Application Support/Clearcopy.
