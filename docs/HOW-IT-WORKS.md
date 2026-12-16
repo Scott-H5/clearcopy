@@ -185,6 +185,10 @@ each file does and why, and has recipes for common changes.
     open Logging Form, Log Columns and Profiles; Help > Welcome to Clearcopy
     opens it again.
   - `TextSettingsViewController.swift`: Settings > Text (size and font).
+  - `LogCheck.swift` (Sources/Model): what LoTW and POTA need in each
+    contact, as plain rules with their sources. Read only.
+  - `LogCheckWindow.swift` (Sources/LogTable): QSL > Check Log for LoTW and
+    POTA, the list of what's missing.
   - `SettingsWindowController.swift`: the window, a sidebar list of
     sections and a scroll area showing the chosen one. Each section's
     controls Tab round in their own loop; `spliceSidebar` puts the

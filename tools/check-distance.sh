@@ -4,5 +4,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-xcrun swiftc Sources/Activity/*.swift -swift-version 5 Sources/Model/*.swift tools/distance-check/main.swift -o "$WORK/check"
+xcrun swiftc Sources/Activity/*.swift Sources/App/EscapeWindow.swift -swift-version 5 Sources/Model/*.swift tools/distance-check/main.swift -o "$WORK/check"
 "$WORK/check"

@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 WORK="$(mktemp -d)"
 ROTCTLD=""
 trap 'rm -rf "$WORK"; [ -n "$ROTCTLD" ] && kill "$ROTCTLD" 2>/dev/null || true' EXIT
-xcrun swiftc Sources/Activity/*.swift -swift-version 5 Sources/Model/*.swift Sources/Accessibility/*.swift Sources/App/TextSize.swift Sources/LogTable/*.swift \
+xcrun swiftc Sources/Activity/*.swift -swift-version 5 Sources/Model/*.swift Sources/Accessibility/*.swift Sources/App/TextSize.swift Sources/App/EscapeWindow.swift Sources/LogTable/*.swift \
   Sources/EditContact/*.swift Sources/LogEntry/*.swift Sources/Keyer/*.swift Sources/Lookup/*.swift Sources/Settings/*.swift Sources/WSJTX/*.swift Sources/BandPlan/*.swift Sources/LoTW/*.swift Sources/Export/*.swift Sources/Import/*.swift \
   Sources/Radio/*.swift Sources/Spots/*.swift Sources/Net/*.swift Sources/Rotor/*.swift tools/rotor-check/main.swift -o "$WORK/check"
 if [ "${1:-}" = "--live" ] && command -v rotctld >/dev/null; then

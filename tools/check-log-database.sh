@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-xcrun swiftc Sources/Activity/*.swift -swift-version 5 \
+xcrun swiftc Sources/Activity/*.swift Sources/App/EscapeWindow.swift -swift-version 5 \
   Sources/Model/Database.swift Sources/Model/LogDatabase.swift Sources/Model/QSO.swift Sources/Model/LogField.swift Sources/Model/Callsign.swift \
   tools/log-database-check/main.swift -o "$WORK/check"
 mkdir "$WORK/data"

@@ -93,6 +93,8 @@ final class LogTableViewController: NSViewController,
 
     // The log shown; `use` swaps in another (File > Open Log).
     private var logbook: Logbook
+    // The log check window, kept while it's open (LogCheckWindow.swift).
+    private var logCheckWindow: LogCheckWindow?
     private let tableView = LogTableView()
 
     // The row the shortcut menu is for, decided as it opens (see
@@ -888,6 +890,16 @@ final class LogTableViewController: NSViewController,
             return nil
         }
         return qso
+    }
+
+    // QSL > Check Log for LoTW and POTA: what each contact is missing before you
+    // send it. Changes nothing (LogCheck.swift, LogCheckWindow.swift).
+    @objc func checkLog(_ sender: Any?) {
+        let contacts = logbook.contacts
+        let window = LogCheckWindow(problems: LogCheck.problems(in: contacts), contactsChecked: contacts.count)
+        logCheckWindow = window
+        window.showWindow(nil)
+        window.window?.makeKeyAndOrderFront(nil)
     }
 
     // QSL > Preview My QSL Card (Shift-Command-P): your electronic card as it

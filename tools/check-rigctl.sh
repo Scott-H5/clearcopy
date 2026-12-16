@@ -6,6 +6,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-xcrun swiftc -swift-version 5 Sources/Activity/*.swift Sources/Model/*.swift Sources/Radio/RadioReading.swift \
+xcrun swiftc -swift-version 5 Sources/Activity/*.swift Sources/App/EscapeWindow.swift Sources/Model/*.swift Sources/Radio/RadioReading.swift \
   Sources/Radio/RigctlServer.swift tools/rigctl-check/main.swift -o "$WORK/check"
 "$WORK/check"
