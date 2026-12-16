@@ -57,8 +57,8 @@ targets:
         # Built as Clearcopy.app; build.sh installs it as "Clearcopy.app".
         PRODUCT_NAME: Clearcopy
         PRODUCT_BUNDLE_IDENTIFIER: io.github.scott-h5.solidcopy
-        MARKETING_VERSION: "1.6.7"
-        CURRENT_PROJECT_VERSION: "16"
+        MARKETING_VERSION: "1.6.8"
+        CURRENT_PROJECT_VERSION: "17"
         INFOPLIST_FILE: macOS/Info.plist
         CODE_SIGN_IDENTITY: Apple Development
         # Security protections Apple requires for apps distributed outside
