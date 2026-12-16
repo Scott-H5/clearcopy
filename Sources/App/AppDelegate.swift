@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         logEntry?.focusCallsign()
         // First launch with no callsign: ask for the station's details (FirstRunSheet.swift).
-        FirstRunSheet.offerIfNeeded()
+        FirstRunSheet.offerIfNeeded { [weak self] in self?.showWelcome(nil) }
 
         // The CW menu's Connect / Disconnect follows the WinKeyer.
         NotificationCenter.default.addObserver(forName: WinKeyer.didChange, object: nil, queue: .main) { [weak self] _ in
@@ -537,6 +537,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func editProfiles(_ sender: Any?) {
         showSettings(nil)
         settingsWindow?.showTab(number: 2)
+    }
+
+    // Help > Welcome to Clearcopy: the welcome, and buttons that open the
+    // Settings sections it names (OnboardingSheet.swift).
+    @objc func showWelcome(_ sender: Any?) {
+        OnboardingSheet.show { [weak self] section in
+            self?.showSettings(nil)
+            self?.settingsWindow?.showSection(named: section)
+        }
     }
 
     // Clearcopy > Settings… (Command-comma).

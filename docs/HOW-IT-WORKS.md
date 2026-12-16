@@ -13,6 +13,9 @@ each file does and why, and has recipes for common changes.
     Log…, and switching logs safely.
   - `Backups.swift`: when backups are made and copied.
   - `MainMenu.swift`: the menu bar, written in code.
+  - `TextSize.swift`: the text size and font face (View > Make Text
+    Bigger, and Settings > Text). Each control keeps its base font, and
+    is rebuilt from it when the choice changes, so nothing scales twice.
 - `Sources/Activity`: the list of uploads and syncs in progress or done,
   and its window (Window > Activity). See "Window > Activity" below.
 - `Sources/Keyer`: sending CW through a WinKeyer.
@@ -176,6 +179,12 @@ each file does and why, and has recipes for common changes.
   - `LookupResult.swift`: what a lookup found, and the summary line.
 - `Sources/Settings`: the Settings window, your saved settings, and the
   Keychain (where the QRZ password lives).
+  - `FirstRunSheet.swift`: the station sheet for a new install (callsign,
+    name, grid square), then the welcome.
+  - `OnboardingSheet.swift`: the welcome for a new user. Its three buttons
+    open Logging Form, Log Columns and Profiles; Help > Welcome to Clearcopy
+    opens it again.
+  - `TextSettingsViewController.swift`: Settings > Text (size and font).
   - `SettingsWindowController.swift`: the window, a sidebar list of
     sections and a scroll area showing the chosen one. Each section's
     controls Tab round in their own loop; `spliceSidebar` puts the

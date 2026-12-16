@@ -402,6 +402,8 @@ enum MainMenu {
                      keyEquivalent: "?").target = appDelegate
         menu.addItem(withTitle: "Clearcopy on GitHub", action: #selector(AppDelegate.showWebsite(_:)),
                      keyEquivalent: "").target = appDelegate
+        menu.addItem(withTitle: "Welcome to Clearcopy", action: #selector(AppDelegate.showWelcome(_:)),
+                     keyEquivalent: "").target = appDelegate
         NSApp.helpMenu = menu
         return menu
     }
