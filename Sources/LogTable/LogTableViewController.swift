@@ -882,7 +882,47 @@ final class LogTableViewController: NSViewController,
             Speaker.announce("\(selectionCount) contacts are selected. Select one for its card.")
             return nil
         }
-        return contact(atRow: targetRow(sender))
+        guard let qso = contact(atRow: targetRow(sender)) else {
+            // Said, not just beeped: a silent menu item looks broken.
+            Speaker.announce("Select a contact first.")
+            return nil
+        }
+        return qso
+    }
+
+    // QSL > Preview My QSL Card (Shift-Command-P): your electronic card as it
+    // will look, for the contact selected, or for a sample contact when none
+    // is. It opens the PDF in Preview. Nothing is saved to the log, marked, or
+    // sent. The card uses the design and picture from Settings > QSL Card.
+    @objc func previewCard(_ sender: Any?) {
+        if !isFromShortcutMenu(sender), selectionCount > 1 {
+            return Speaker.announce("\(selectionCount) contacts are selected. Select one, or none for a sample.")
+        }
+        let chosen = contact(atRow: targetRow(sender))
+        var sample = QSO(call: "W1AW", timeOn: Date())
+        sample["name"] = "Sam"
+        let qso = chosen ?? sample
+        let station = Settings.currentProfile.station
+        let myCall = [qso["station_callsign"], station["station_callsign"] ?? ""].first { !$0.isEmpty } ?? ""
+        // Shown with a placeholder call if there's none yet, so the layout can still be checked.
+        let shownCall = myCall.isEmpty ? "N0CALL" : myCall
+        let lines = ElectronicCard.lines(for: qso, design: Settings.cardDesign, myCall: shownCall)
+        let pdf = ElectronicCard.pdf(lines, picture: Settings.cardPictureFile.flatMap(ElectronicCard.picture(at:)),
+                                     pictureDescription: Settings.cardPictureDescription,
+                                     title: "Preview of QSL card", author: shownCall)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Clearcopy QSL card preview.pdf")
+        do {
+            try pdf.write(to: url, options: .atomic)
+        } catch {
+            NSSound.beep()
+            return Speaker.announce("The card preview couldn't be made. \(error.localizedDescription)")
+        }
+        NSWorkspace.shared.open(url)
+        var message = chosen == nil
+            ? "Preview of a sample card, to W1AW. Select a contact to see its card."
+            : "Preview of the card to \(Callsign.spoken(qso.call))."
+        if myCall.isEmpty { message += " Add your callsign in Settings, Profiles, so it appears on the card." }
+        Speaker.announce(message)
     }
 
     @objc func attachCard(_ sender: Any?) {
