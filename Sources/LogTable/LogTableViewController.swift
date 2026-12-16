@@ -906,7 +906,10 @@ final class LogTableViewController: NSViewController,
         let myCall = [qso["station_callsign"], station["station_callsign"] ?? ""].first { !$0.isEmpty } ?? ""
         // Shown with a placeholder call if there's none yet, so the layout can still be checked.
         let shownCall = myCall.isEmpty ? "N0CALL" : myCall
-        let lines = ElectronicCard.lines(for: qso, design: Settings.cardDesign, myCall: shownCall)
+        // A sample has no QSL message of its own, so it says so where the message would go.
+        var design = Settings.cardDesign
+        if chosen == nil { design.message = "Sample card: your message goes here." }
+        let lines = ElectronicCard.lines(for: qso, design: design, myCall: shownCall)
         let pdf = ElectronicCard.pdf(lines, picture: Settings.cardPictureFile.flatMap(ElectronicCard.picture(at:)),
                                      pictureDescription: Settings.cardPictureDescription,
                                      title: "Preview of QSL card", author: shownCall)
