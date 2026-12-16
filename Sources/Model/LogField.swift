@@ -189,6 +189,12 @@ struct LogField {
         LogField(adif: "my_wwff_ref", label: "My WWFF reference", group: .myStation),
         LogField(adif: "my_sig", label: "My special interest group", group: .myStation),
         LogField(adif: "my_sig_info", label: "My special interest information", group: .myStation),
+        // Your own club numbers, for your QSL card (ElectronicCard.swift). Filled
+        // into each contact logged with the profile, as the rest of your station is.
+        LogField(adif: "my_skcc", label: "My SKCC number", group: .myStation),
+        LogField(adif: "my_fists", label: "My FISTS number", group: .myStation),
+        LogField(adif: "my_licw", label: "My LICW number", group: .myStation),
+        LogField(adif: "my_cwops", label: "My CWops number", group: .myStation),
     ]
 
     // Looks up a field by its ADIF name.

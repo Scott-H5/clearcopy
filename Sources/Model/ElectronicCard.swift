@@ -68,10 +68,11 @@ enum ElectronicCard {
             Choice(id: "my_pota_ref", title: "Your POTA park", label: "POTA park"),
             Choice(id: "my_sota_ref", title: "Your SOTA summit", label: "SOTA summit"),
             Choice(id: "my_wwff_ref", title: "Your WWFF reference", label: "WWFF"),
-            Choice(id: "skcc", title: "Their SKCC number", label: "Your SKCC number"),
-            Choice(id: "fists", title: "Their FISTS number", label: "Your FISTS number"),
-            Choice(id: "app_solidcopy_licw", title: "Their LICW number", label: "Your LICW number"),
-            Choice(id: "app_solidcopy_cwops", title: "Their CWops number", label: "Your CWops number"),
+            // Your own numbers, from your profile (LogField's my_skcc and the rest).
+            Choice(id: "my_skcc", title: "Your SKCC number", label: "Your SKCC number"),
+            Choice(id: "my_fists", title: "Your FISTS number", label: "Your FISTS number"),
+            Choice(id: "my_licw", title: "Your LICW number", label: "Your LICW number"),
+            Choice(id: "my_cwops", title: "Your CWops number", label: "Your CWops number"),
             Choice(id: "pota_ref", title: "Their POTA park", label: "Your POTA park"),
             Choice(id: "sota_ref", title: "Their SOTA summit", label: "Your SOTA summit"),
             Choice(id: "contest_id", title: "Contest", label: "Contest"),
@@ -87,6 +88,21 @@ enum ElectronicCard {
     }
 
     static func choice(_ id: String) -> Choice? { choices.first { $0.id == id } }
+
+    // Your club numbers on the card were once the contact's numbers under
+    // these IDs. A card saved with an old ID now shows your number instead.
+    static func currentID(_ id: String) -> String {
+        switch id {
+        case "skcc": return "my_skcc"
+        case "fists": return "my_fists"
+        case "app_solidcopy_licw": return "my_licw"
+        case "app_solidcopy_cwops": return "my_cwops"
+        default: return id
+        }
+    }
+
+    // Your own club numbers, from the profile in use.
+    static let ownClubFields = ["my_skcc", "my_fists", "my_licw", "my_cwops"]
 
     // On the card until you change it: what a paper card usually says.
     static let standardFields = ["name", "qso_date", "time_on", "band", "freq", "mode", "rst_sent", "tx_pwr",
@@ -111,8 +127,16 @@ enum ElectronicCard {
 
     // The card's lines for a contact. `myCall` is the contact's station
     // callsign or, without one, your profile's.
-    static func lines(for qso: QSO, design: Design, myCall: String) -> [Line] {
-        let chosen = design.fields.compactMap(choice)
+    static func lines(for contact: QSO, design: Design, myCall: String) -> [Line] {
+        // A contact logged before your club numbers were in your profile has
+        // none, so the profile's numbers fill in where the contact's are empty.
+        var qso = contact
+        let station = Settings.currentProfile.station
+        for id in ownClubFields where qso[id].isEmpty {
+            let value = station[id] ?? ""
+            if !value.isEmpty { qso[id] = value }
+        }
+        let chosen = design.fields.map(currentID).compactMap(choice)
         let mine = chosen.filter { $0.id.hasPrefix("my_") && $0.id != "my_rig" }
         let theirs = chosen.filter { !$0.id.hasPrefix("my_") || $0.id == "my_rig" }
             .filter { $0.id != "name" && $0.id != "qslmsg" }
