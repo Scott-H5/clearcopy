@@ -20,7 +20,7 @@ final class OnboardingSheet: NSObject {
     // The Settings sections the buttons open, in the order they're shown.
     private static let sections = ["Logging Form", "Log Columns", "Profiles"]
 
-    private let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 440, height: 300),
+    private let panel = EscapePanel(contentRect: NSRect(x: 0, y: 0, width: 440, height: 300),
                                 styleMask: [.titled, .closable], backing: .buffered, defer: false)
     // Opens a section of Settings by its name in the sidebar.
     private var openSection: ((String) -> Void)?

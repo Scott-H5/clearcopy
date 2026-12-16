@@ -24,6 +24,7 @@ enum MainMenu {
         menuBar.addItem(submenu: appDelegate.radioMenu)
         menuBar.addItem(submenu: appDelegate.cwMenu)
         menuBar.addItem(submenu: speechMenu(logEntry: logEntry, appDelegate: appDelegate))
+        menuBar.addItem(submenu: toolsMenu(logTable: logEntry.logTable))
         menuBar.addItem(submenu: windowMenu(appDelegate: appDelegate))
         menuBar.addItem(submenu: helpMenu(appDelegate: appDelegate))
         return menuBar
@@ -155,6 +156,15 @@ enum MainMenu {
         plus.target = appDelegate
         plus.isHidden = true
         plus.allowsKeyEquivalentWhenHidden = true
+        return menu
+    }
+
+    // Tools: checks and other work on the log as a whole, that changes nothing
+    // unless it says so. Log tools go here as they're added (LogCheck.swift).
+    private static func toolsMenu(logTable: LogTableViewController) -> NSMenu {
+        let menu = NSMenu(title: "Tools")
+        menu.addItem(withTitle: "Check Log for LoTW and POTA…", action: #selector(LogTableViewController.checkLog(_:)),
+                     keyEquivalent: "").target = logTable
         return menu
     }
 

@@ -67,6 +67,7 @@ MainActor.assumeIsolated {
   check(welcome.height + titleBar <= screenHeight && welcome.width <= screenWidth,
         "Welcome fits (\(Int(welcome.width)) by \(Int(welcome.height)))")
 
+  fits("Check Log for LoTW and POTA", LogCheckWindow(problems: [], contactsChecked: 0).window)
   fits("Spots", SpotsWindowController(logbook: book).window)
   fits("Activity", ActivityWindowController().window)
   fits("Log", LogBrowserWindowController(logbook: book).window)
