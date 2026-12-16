@@ -63,7 +63,12 @@ enum SQLLogImport {
         let tables = try database.query(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'qso_table_v%' ORDER BY name DESC")
         guard let table = tables.first?["name"] else {
-            throw DatabaseError(message: "This .sql file isn't a log Clearcopy can read: it has no contacts table.")
+            // Clearcopy's own database (Logbook.sqlite, or a backup of it) has a
+            // table named "qso" instead.
+            if try !database.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'qso'").isEmpty {
+                return try readOwnDatabase(database)
+            }
+            throw DatabaseError(message: "This file isn't a log Clearcopy can read: it has no contacts table.")
         }
 
         var contacts: [QSO] = []
@@ -83,6 +88,29 @@ enum SQLLogImport {
 
     // Turns one row into a contact, or nil if it has no
     // callsign or start time.
+    // Clearcopy's own database, or a backup of it (Logbook.sqlite): one table,
+    // "qso", with an ADIF field name as each column. Each contact keeps every
+    // field it has, and gets a new ID, so importing it never replaces a
+    // contact already in your log. The file is only read.
+    static func readOwnDatabase(_ database: Database) throws -> Result {
+        var contacts: [QSO] = []
+        var unreadable = 0
+        for row in try database.query("SELECT * FROM qso ORDER BY qso_date, time_on") {
+            let call = Callsign.normalized((row["call"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
+            guard !call.isEmpty,
+                  let time = QSO.date(adifDate: row["qso_date"] ?? "", adifTime: row["time_on"] ?? "") else {
+                unreadable += 1
+                continue
+            }
+            var fields: [String: String] = [:]
+            for (column, value) in row where !value.isEmpty && !["id", "call", "created_at", "updated_at"].contains(column) {
+                fields[column] = value
+            }
+            contacts.append(QSO(id: UUID(), call: call, timeOn: time, storedFields: fields))
+        }
+        return Result(contacts: contacts, unreadable: unreadable)
+    }
+
     static func contact(from row: [String: String]) -> QSO? {
         func text(_ column: String) -> String {
             (row[column] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
