@@ -91,22 +91,27 @@ MainActor.assumeIsolated {
     // Your electronic card (ElectronicCard.swift).
     var contact = QSO(call: "W1AW/P", timeOn: Date(timeIntervalSince1970: 1794666725))  // 14 Nov 2026 14:32 UTC
     for (field, value) in ["name": "Hiram", "band": "40m", "freq": "7.030", "mode": "CW", "rst_sent": "599",
-                           "tx_pwr": "5", "my_gridsquare": "FN20", "skcc": "1", "email": "w1aw@example.org"] {
+                           "tx_pwr": "5", "my_gridsquare": "FN20", "my_skcc": "1", "email": "w1aw@example.org"] {
         contact[field] = value
     }
     let design = ElectronicCard.Design(fields: ["my_gridsquare", "name", "qso_date", "time_on", "band", "freq",
-                                                "mode", "rst_sent", "rst_rcvd", "tx_pwr", "skcc", "qslmsg"],
+                                                "mode", "rst_sent", "rst_rcvd", "tx_pwr", "my_skcc", "qslmsg"],
                                        details: ["Sam", "", "SKCC 12345, FISTS 6789"],
                                        message: "Thanks for the contact.", pictureDescription: "a brass straight key",
                                        hasPicture: false)
     let lines = ElectronicCard.lines(for: contact, design: design, myCall: "N0CALL")
-    let expected = ["N0CALL", "Sam", "SKCC 12345, FISTS 6789", "Grid square: FN20.", "To Hiram, W1AW/P",
+    // Your own numbers go on your line, with your grid square.
+    let expected = ["N0CALL", "Sam", "SKCC 12345, FISTS 6789", "Grid square: FN20.  Your SKCC number: 1.", "To Hiram, W1AW/P",
                     "Date: 14 November 2026.  Time: 14:32 UTC.  Band: 40m.  Frequency: 7.030 MHz.  Mode: CW.  "
-                    + "Your signal: 599.  My power: 5 W.  Your SKCC number: 1.",
+                    + "Your signal: 599.  My power: 5 W.",
                     "Thanks for the contact.", "73, N0CALL"]
     lines.map(\.text).filter { !expected.contains($0) }.forEach { print("       got: " + $0) }
     check(lines.map(\.text) == expected,
           "card: your call and lines, your fields, To with their name, the contact in order, the message, 73")
+    // Saved cards from before your club numbers moved to the profile use the old IDs.
+    check(ElectronicCard.currentID("skcc") == "my_skcc" && ElectronicCard.currentID("app_solidcopy_cwops") == "my_cwops"
+          && ElectronicCard.currentID("name") == "name",
+          "card: old club-number IDs now mean your own numbers; other IDs are unchanged")
     check(!lines.contains { $0.text.contains("My signal") }, "card: an empty field (no report received) is left out")
     var ownMessage = contact
     ownMessage["qslmsg"] = "See you on 30m"

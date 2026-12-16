@@ -107,6 +107,8 @@ public final class LogDatabase {
         // 10: the WPX prefix (ADIF's PFX), which LoTW's confirmations give,
         // for award tracking (2026-11-22).
         addColumns(["pfx"]),
+        // 11: your own club numbers, for your QSL card, from your profile (2026-12-16).
+        addColumns(["my_skcc", "my_fists", "my_licw", "my_cwops"]),
     ]
 
     // SQL that adds text columns, each starting empty.

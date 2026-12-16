@@ -43,7 +43,7 @@ extension Settings {
         get {
             let known = Set(ElectronicCard.choices.map(\.id))
             return (defaults.stringArray(forKey: "card.fields") ?? ElectronicCard.standardFields)
-                .filter(known.contains)
+                .map(ElectronicCard.currentID).filter(known.contains)
         }
         set { defaults.set(newValue, forKey: "card.fields") }
     }
