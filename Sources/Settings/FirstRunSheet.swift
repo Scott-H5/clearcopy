@@ -31,13 +31,15 @@ final class FirstRunSheet: NSObject {
 
     // Shows the setup window if this is the first launch with no callsign.
     // An existing user with a callsign is marked as done.
-    static func offerIfNeeded() {
+    // `then` runs once the sheet is done (saved or skipped), for the welcome
+    // (OnboardingSheet.swift). It doesn't run for an existing user.
+    static func offerIfNeeded(then: (() -> Void)? = nil) {
         guard !Settings.firstRunDone else { return }
         guard (Settings.currentProfile.station["station_callsign"] ?? "").isEmpty else {
             Settings.firstRunDone = true
             return
         }
-        show()
+        show(onDone: then)
     }
 
     // Shows the setup window at any time, from here or from Settings > Profiles,

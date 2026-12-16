@@ -63,6 +63,9 @@ MainActor.assumeIsolated {
   let firstRun = FirstRunSheet.contentsForChecks().fittingSize
   check(firstRun.height + titleBar <= screenHeight && firstRun.width <= screenWidth,
         "Set Up Station fits (\(Int(firstRun.width)) by \(Int(firstRun.height)))")
+  let welcome = OnboardingSheet.contentsForChecks().fittingSize
+  check(welcome.height + titleBar <= screenHeight && welcome.width <= screenWidth,
+        "Welcome fits (\(Int(welcome.width)) by \(Int(welcome.height)))")
 
   fits("Spots", SpotsWindowController(logbook: book).window)
   fits("Activity", ActivityWindowController().window)
