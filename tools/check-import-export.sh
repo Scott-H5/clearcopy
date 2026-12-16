@@ -17,6 +17,7 @@ if [ -z "$SOURCE" ] || [ ! -f "$SOURCE" ]; then
   exit 1
 fi
 export CLEARCOPY_AUTHOR_LOG="${CLEARCOPY_AUTHOR_LOG:-0}"
+export CLEARCOPY_OWN_LOG="${CLEARCOPY_OWN_LOG:-}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 xcrun swiftc Sources/Activity/*.swift -swift-version 5 Sources/Model/*.swift Sources/Import/*.swift Sources/Export/*.swift \

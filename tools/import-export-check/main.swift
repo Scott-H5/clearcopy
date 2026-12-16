@@ -219,6 +219,20 @@ MainActor.assumeIsolated {
         let headed = Contest.cabrillo([dx], contest: withHeader, myCall: "N0ME", claimedScore: 1234)
         check(headed.contains("CALLSIGN: N0ME\nCATEGORY-OPERATOR: SINGLE-OP\nCATEGORY-POWER: LOW\nCLAIMED-SCORE: 1234\nQSO: "),
               "Cabrillo: the contest file's category lines and the claimed score, after CALLSIGN")
+        // 9. Clearcopy's own database (Logbook.sqlite, or a backup of it). Named
+        // by CLEARCOPY_OWN_LOG (in tools/checks.local); read only, all imported.
+        if let own = ProcessInfo.processInfo.environment["CLEARCOPY_OWN_LOG"], !own.isEmpty {
+            let ownURL = URL(fileURLWithPath: own)
+            let before = try FileManager.default.attributesOfItem(atPath: ownURL.path)[.modificationDate] as? Date
+            let read = try LogImport.read(from: ownURL)
+            check(read.format == "SQL log file", "recognised as Clearcopy's own database")
+            let target = try freshLog("FromOwn.sqlite")
+            let added = try target.importContacts(read.contacts).added.count
+            check(added == read.contacts.count && added > 0, "imports all \(added) contacts from Clearcopy's own database")
+            let after = try FileManager.default.attributesOfItem(atPath: ownURL.path)[.modificationDate] as? Date
+            check(before == after, "Clearcopy's own database wasn't changed")
+            print("     \(added) contacts; \(read.unreadable) unreadable")
+        }
     } catch {
         print("FAIL error:", error)
         exit(1)
