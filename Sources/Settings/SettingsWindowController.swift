@@ -104,6 +104,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
     private let card = QSLCardSettingsViewController()
     private let bandPlan = BandPlanSettingsViewController()
     private let wsjtx = WSJTXSettingsViewController()
+    private let text = TextSettingsViewController()
 
     // The Logging Form tab's heading ("Logging form for the Home profile"),
     // and the Starting value field for the selected field.
@@ -403,6 +404,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
                     firstControl: { [unowned self] in card.firstControl }),
             Section(title: "Band Plan", view: { [unowned self] in bandPlan.view },
                     firstControl: { [unowned self] in bandPlan.firstControl }),
+            Section(title: "Text", view: { [unowned self] in text.view },
+                    firstControl: { [unowned self] in text.firstControl }),
             // Last, so Command-1 to 9 keep their sections.
             Section(title: "WSJT-X", view: { [unowned self] in wsjtx.view },
                     firstControl: { [unowned self] in wsjtx.firstControl }),
