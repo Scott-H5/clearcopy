@@ -210,3 +210,18 @@ MainActor.assumeIsolated {
     check(logbook.contacts.count == before + 1 && logbook.contacts.last?["band"] == "",
           "Return again logs it without a band")
 }
+
+// First launch shows basic fields only: no club or membership numbers, in
+// the Home and Portable forms or the log columns (CLAUDE.md, v2.1). A
+// number the author adds later in Logging Form or Log Columns is theirs to
+// choose; this guards the starting point.
+let membershipIDs: Set<String> = ["skcc", "fists", "fists_cc", "app_solidcopy_licw", "app_solidcopy_cwops"]
+func isMembership(_ id: String) -> Bool {
+    membershipIDs.contains(id) || LogField.named(id)?.clubSlot != nil
+}
+check(!Settings.defaultFormFields.contains { isMembership($0.adif) },
+      "first launch: the Home form has no club or membership numbers")
+check(!Settings.portableFormFields.contains { isMembership($0.adif) },
+      "first launch: the Portable form has no club or membership numbers")
+check(!Settings.defaultLogColumns.contains(where: isMembership),
+      "first launch: the log columns have no club or membership numbers")
