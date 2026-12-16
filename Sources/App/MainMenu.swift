@@ -250,6 +250,9 @@ enum MainMenu {
             // Shift-Command-K: K for card (C, S and Q were taken; Command-K
             // alone is Clear Form, Control-Command-K the radio's APF).
             ("Send QSL Card", #selector(LogTableViewController.sendCard(_:)), "K"),
+            // Check it before sending: the same card, opened in Preview, saved nowhere.
+            // Shift-Command-P: P for preview.
+            ("Preview My QSL Card", #selector(LogTableViewController.previewCard(_:)), "P"),
         ]
         for item in items {
             guard let item else { menu.addItem(.separator()); continue }
