@@ -909,7 +909,7 @@ final class LogTableViewController: NSViewController,
         // A sample has no QSL message of its own, so it says so where the message would go.
         var design = Settings.cardDesign
         if chosen == nil { design.message = "Sample card: your message goes here." }
-        let lines = ElectronicCard.lines(for: qso, design: design, myCall: shownCall)
+        let lines = ElectronicCard.lines(for: qso, design: design, myCall: shownCall, station: station)
         let pdf = ElectronicCard.pdf(lines, picture: Settings.cardPictureFile.flatMap(ElectronicCard.picture(at:)),
                                      pictureDescription: Settings.cardPictureDescription,
                                      title: "Preview of QSL card", author: shownCall)
@@ -976,7 +976,7 @@ final class LogTableViewController: NSViewController,
             NSSound.beep()
             return Speaker.announce("Your card needs your callsign. Add it to your profile in Settings, Profiles.")
         }
-        let lines = ElectronicCard.lines(for: qso, design: Settings.cardDesign, myCall: myCall)
+        let lines = ElectronicCard.lines(for: qso, design: Settings.cardDesign, myCall: myCall, station: Settings.currentProfile.station)
         let pdf = ElectronicCard.pdf(lines, picture: Settings.cardPictureFile.flatMap(ElectronicCard.picture(at:)),
                                      pictureDescription: Settings.cardPictureDescription,
                                      title: "QSL card from \(myCall) to \(qso.call)", author: myCall)

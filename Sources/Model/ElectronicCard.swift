@@ -127,11 +127,11 @@ enum ElectronicCard {
 
     // The card's lines for a contact. `myCall` is the contact's station
     // callsign or, without one, your profile's.
-    static func lines(for contact: QSO, design: Design, myCall: String) -> [Line] {
-        // A contact logged before your club numbers were in your profile has
-        // none, so the profile's numbers fill in where the contact's are empty.
+    // `station` is your station from the profile in use. A contact logged
+    // before your club numbers were in your profile has none, so those numbers
+    // fill in where the contact's are empty.
+    static func lines(for contact: QSO, design: Design, myCall: String, station: [String: String] = [:]) -> [Line] {
         var qso = contact
-        let station = Settings.currentProfile.station
         for id in ownClubFields where qso[id].isEmpty {
             let value = station[id] ?? ""
             if !value.isEmpty { qso[id] = value }
