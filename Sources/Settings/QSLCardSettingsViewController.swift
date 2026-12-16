@@ -233,7 +233,7 @@ final class QSLCardSettingsViewController: NSViewController, NSTextFieldDelegate
         qso["my_state"] = station["my_state"] ?? ""
         qso["my_rig"] = station["my_rig"] ?? ""
         let myCall = station["station_callsign"].flatMap { $0.isEmpty ? nil : $0 } ?? "N0CALL"
-        let lines = ElectronicCard.lines(for: qso, design: Settings.cardDesign, myCall: myCall)
+        let lines = ElectronicCard.lines(for: qso, design: Settings.cardDesign, myCall: myCall, station: Settings.currentProfile.station)
         let pdf = ElectronicCard.pdf(lines, picture: Settings.cardPictureFile.flatMap(ElectronicCard.picture(at:)),
                                      pictureDescription: Settings.cardPictureDescription,
                                      title: "Sample QSL card from \(myCall)", author: myCall)
