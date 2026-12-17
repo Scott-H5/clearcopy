@@ -92,7 +92,8 @@ enum LogCheck {
         return found
     }
 
-    private static func whenText(_ qso: QSO) -> String {
+    // The contact's UTC date and time as the log shows them.
+    static func whenText(_ qso: QSO) -> String {
         let date = qso["qso_date"]
         let time = qso["time_on"]
         guard date.count == 8 else { return "\(date) \(time)" }

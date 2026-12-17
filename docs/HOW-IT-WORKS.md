@@ -189,6 +189,18 @@ each file does and why, and has recipes for common changes.
     contact, as plain rules with their sources. Read only.
   - `LogCheckWindow.swift` (Sources/LogTable): QSL > Check Log for LoTW and
     POTA, the list of what's missing.
+  - `BulkReplace.swift` (Sources/Model): Tools > Replace in Log, the rules.
+    It finds the contacts a change would touch and refuses a change the
+    log wouldn't accept (a call sign that doesn't look like one, a band not
+    in the list, a date or time in the wrong form). Fields that affect
+    awards and uploads (band, frequency, mode, date, time) are left out
+    unless asked for, and the window warns before they change. Pure
+    Foundation, so tools/check-bulk.sh tests it alone.
+  - `ReplaceWindow.swift` (Sources/LogTable): the Replace in Log window.
+    It shows instructions, then the Preview results in a table. Replace
+    makes every listed change at once, after backing up the log, through
+    the same Undo as an edit (`replaceInLog` and `applyReplacement` in
+    LogTableViewController.swift).
   - `SettingsWindowController.swift`: the window, a sidebar list of
     sections and a scroll area showing the chosen one. Each section's
     controls Tab round in their own loop; `spliceSidebar` puts the

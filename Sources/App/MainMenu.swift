@@ -39,8 +39,16 @@ enum MainMenu {
         // Updates (Updates.swift), where Mac apps keep them. No shortcuts.
         menu.addItem(withTitle: "Check for Updates…", action: #selector(Updates.checkForUpdates(_:)),
                      keyEquivalent: "").target = Updates.shared
-        menu.addItem(withTitle: "Check for Updates Automatically", action: #selector(Updates.toggleAutomaticChecks(_:)),
-                     keyEquivalent: "").target = Updates.shared
+        // How updates happen: asked first by default, or installed by themselves, or not checked at all.
+        let updateModes = NSMenu(title: "Automatic Updates")
+        for mode in Updates.Mode.allCases {
+            let item = updateModes.addItem(withTitle: mode.title, action: #selector(Updates.setUpdateMode(_:)),
+                                           keyEquivalent: "")
+            item.tag = mode.rawValue
+            item.target = Updates.shared
+        }
+        let updateModeItem = menu.addItem(withTitle: "Automatic Updates", action: nil, keyEquivalent: "")
+        updateModeItem.submenu = updateModes
         menu.addItem(.separator())
         let settings = menu.addItem(withTitle: "Settings…",
                                     action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
@@ -164,6 +172,8 @@ enum MainMenu {
     private static func toolsMenu(logTable: LogTableViewController) -> NSMenu {
         let menu = NSMenu(title: "Tools")
         menu.addItem(withTitle: "Check Log for LoTW and POTA…", action: #selector(LogTableViewController.checkLog(_:)),
+                     keyEquivalent: "").target = logTable
+        menu.addItem(withTitle: "Replace in Log…", action: #selector(LogTableViewController.replaceInLog(_:)),
                      keyEquivalent: "").target = logTable
         return menu
     }

@@ -97,10 +97,11 @@ enum QSL {
         "qrzcom_qso_upload_date", "qrzcom_qso_download_date", "clublog_qso_upload_date", "qso_date_off",
     ]
 
-    // ADIF's TIME_OFF (194945 or 1949) as the Time column has it: "1949".
+    // ADIF's TIME_OFF (194945 or 1949) as the Time column has it: "19:49".
+    // ADIF's "194945" as hours and minutes on screen: "19:49". Seconds are dropped.
     static func shortTime(_ adif: String) -> String {
         guard adif.count == 4 || adif.count == 6, adif.allSatisfy(\.isNumber) else { return adif }
-        return String(adif.prefix(4))
+        return "\(adif.prefix(2)):\(adif.dropFirst(2).prefix(2))"
     }
 
     // A QSL field's value in words ("Y" is "Yes", "20251217" is
