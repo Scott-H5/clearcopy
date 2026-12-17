@@ -8,9 +8,10 @@
 //   - Each release on GitHub carries appcast.xml, a small feed naming the
 //     newest version and its download (release.sh makes it). Info.plist's
 //     SUFeedURL points at the latest release's copy.
-//   - Clearcopy reads the feed once a day if you let it (Sparkle asks on
-//     the second launch; Clearcopy > Check for Updates Automatically
-//     changes it), or when you choose Clearcopy > Check for Updates….
+//   - Clearcopy reads the feed once a day unless you choose otherwise
+//     (Clearcopy > Automatic Updates: Ask Before Installing, Install
+//     Automatically, or Never Check by Itself), or when you choose
+//     Clearcopy > Check for Updates….
 //   - A newer version is offered in Sparkle's own window, with its release
 //     notes; Install downloads it, checks it, replaces Clearcopy and
 //     opens it again.
@@ -63,21 +64,60 @@ final class Updates: NSObject, SPUUpdaterDelegate, NSMenuItemValidation {
         controller.checkForUpdates(sender)
     }
 
-    // Clearcopy > Check for Updates Automatically: once a day, or not.
-    @objc func toggleAutomaticChecks(_ sender: Any?) {
+    // What Clearcopy does about updates. Its state is kept by Sparkle itself
+    // (two settings), so there's no second copy to fall out of step.
+    enum Mode: Int, CaseIterable {
+        // The default: checked once a day, shown in Sparkle's window, and
+        // installed only when you choose Install.
+        case askFirst = 0
+        // Checked once a day, downloaded and installed by themselves.
+        case installAutomatically = 1
+        // Never checked by themselves; Check for Updates still works.
+        case neverCheck = 2
+
+        var title: String {
+            switch self {
+            case .askFirst: return "Ask Before Installing"
+            case .installAutomatically: return "Install Automatically"
+            case .neverCheck: return "Never Check by Itself"
+            }
+        }
+    }
+
+    var mode: Mode {
         let updater = controller.updater
-        updater.automaticallyChecksForUpdates.toggle()
-        Speaker.announce(updater.automaticallyChecksForUpdates
-            ? "Clearcopy checks for updates once a day."
-            : "Clearcopy doesn't check for updates by itself. Check for Updates in the Clearcopy menu checks now.")
+        if !updater.automaticallyChecksForUpdates { return .neverCheck }
+        return updater.automaticallyDownloadsUpdates ? .installAutomatically : .askFirst
+    }
+
+    // Clearcopy > Automatic Updates: the choice in the submenu.
+    @objc func setUpdateMode(_ sender: NSMenuItem) {
+        guard let chosen = Mode(rawValue: sender.tag) else { return }
+        let updater = controller.updater
+        switch chosen {
+        case .askFirst:
+            updater.automaticallyChecksForUpdates = true
+            updater.automaticallyDownloadsUpdates = false
+        case .installAutomatically:
+            updater.automaticallyChecksForUpdates = true
+            updater.automaticallyDownloadsUpdates = true
+        case .neverCheck:
+            updater.automaticallyChecksForUpdates = false
+            updater.automaticallyDownloadsUpdates = false
+        }
+        Speaker.announce(chosen == .neverCheck
+            ? "Clearcopy doesn't check for updates by itself. Check for Updates in the Clearcopy menu checks now."
+            : chosen == .askFirst
+                ? "Clearcopy checks for updates once a day and asks before it installs one."
+                : "Clearcopy checks for updates once a day and installs them by itself.")
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         switch item.action {
         case #selector(checkForUpdates(_:)):
             return controller.updater.canCheckForUpdates
-        case #selector(toggleAutomaticChecks(_:)):
-            item.state = controller.updater.automaticallyChecksForUpdates ? .on : .off
+        case #selector(setUpdateMode(_:)):
+            item.state = item.tag == mode.rawValue ? .on : .off
             return true
         default:
             return true

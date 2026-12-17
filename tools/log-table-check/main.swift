@@ -237,9 +237,9 @@ MainActor.assumeIsolated {
   // The end date and time read as the Date and Time columns do, not as
   // ADIF's raw numbers (23 November 2026).
   check(QSL.isDateField("qso_date_off") && QSL.readableDate("20261122") == "2026-11-22"
-        && QSL.shortTime("194945") == "1949" && QSL.shortTime("1949") == "1949" && QSL.shortTime("") == ""
+        && QSL.shortTime("194945") == "19:49" && QSL.shortTime("1949") == "19:49" && QSL.shortTime("") == ""
         && QSL.display(field: "qso_date_off", value: "20261122") == "22 November 2026"
-        && QSL.display(field: "time_off", value: "194945") == "1949",
-        "end date and time: 2026-11-22 and 1949 in the log, 22 November 2026 in the details")
+        && QSL.display(field: "time_off", value: "194945") == "19:49",
+        "end date and time: 2026-11-22 and 19:49 in the log, 22 November 2026 and 19:49 in the details")
 
 }

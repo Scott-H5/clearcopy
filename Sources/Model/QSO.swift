@@ -95,6 +95,9 @@ public struct QSO: Equatable {
     // For the screen: "2026-11-14", "1432" and "14:32:05".
     var utcDateText: String { Self.utcDate.string(from: timeOn) }
     var utcTimeText: String { Self.utcTime.string(from: timeOn) }
+    // The same time with a colon ("19:49"), for the screen. utcTimeText stays
+    // without one: exports and their tests use it.
+    var utcClockText: String { Self.utcClock.string(from: timeOn) }
     var utcTimeWithSeconds: String { Self.utcTimeSeconds.string(from: timeOn) }
 
     // For the log file and ADIF: "20261114" and "143205".
@@ -134,6 +137,7 @@ public struct QSO: Equatable {
     // language and region settings are.
     private static let utcDate = formatter("yyyy-MM-dd")
     private static let utcTime = formatter("HHmm")
+    private static let utcClock = formatter("HH:mm")
     private static let utcTimeSeconds = formatter("HH:mm:ss")
     private static let adifDateFormat = formatter("yyyyMMdd")
     private static let adifTimeFormat = formatter("HHmmss")

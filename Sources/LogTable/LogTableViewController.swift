@@ -95,6 +95,8 @@ final class LogTableViewController: NSViewController,
     private var logbook: Logbook
     // The log check window, kept while it's open (LogCheckWindow.swift).
     private var logCheckWindow: LogCheckWindow?
+    // Replace in Log, kept while it's open (ReplaceWindow.swift).
+    private var replaceWindow: ReplaceWindow?
     private let tableView = LogTableView()
 
     // The row the shortcut menu is for, decided as it opens (see
@@ -138,9 +140,9 @@ final class LogTableViewController: NSViewController,
         switch id {
         case "call": text = { $0.call }
         case "date": text = { $0.utcDateText }
-        case "time": text = { $0.utcTimeText }
+        case "time": text = { $0.utcClockText }
         // The end date and QSL dates as the Date column has them
-        // ("2026-11-22"), the end time as the Time column ("1949"): not
+        // ("2026-11-22"), the end time as the Time column ("19:49"): not
         // ADIF's raw 20261122 and 194945, which VoiceOver reads as numbers.
         case "time_off": text = { QSL.shortTime($0["time_off"]) }
         case _ where QSL.isDateField(id): text = { QSL.readableDate($0[id]) }
@@ -902,6 +904,39 @@ final class LogTableViewController: NSViewController,
         window.window?.makeKeyAndOrderFront(nil)
     }
 
+    // Tools > Replace in Log…: change one field's text across the log. Preview
+    // first; the log is backed up before the change, and the change goes on
+    // Undo (BulkReplace.swift, ReplaceWindow.swift).
+    @objc func replaceInLog(_ sender: Any?) {
+        guard !browseOnly else {
+            return Speaker.announce("This log is read only, so nothing can be replaced in it.")
+        }
+        // The window lists the contacts the change would touch, after Preview.
+        let window = ReplaceWindow(allContacts: { [weak self] in self?.logbook.contacts ?? [] },
+                                   apply: { [weak self] rule, contacts in
+            self?.applyReplacement(rule, to: contacts) ?? 0
+        })
+        replaceWindow = window
+        window.showWindow(nil)
+        window.window?.makeKeyAndOrderFront(nil)
+    }
+
+    // Backs the log up, then makes the change through the same undo as an edit.
+    // If the backup can't be made, nothing is changed.
+    private func applyReplacement(_ rule: BulkReplace.Rule, to contacts: [QSO]) -> Int {
+        do {
+            _ = try logbook.backUp()
+        } catch {
+            NSSound.beep()
+            Speaker.announce("Not replaced. The backup didn't work. \(error.localizedDescription)")
+            return 0
+        }
+        let updated = BulkReplace.apply(rule, to: contacts)
+        guard !updated.isEmpty else { return 0 }
+        replace(updated, action: "Replace in Log", said: "Replaced in \(updated.count) \(updated.count == 1 ? "contact" : "contacts").")
+        return updated.count
+    }
+
     // QSL > Preview My QSL Card (Shift-Command-P): your electronic card as it
     // will look, for the contact selected, or for a sample contact when none
     // is. It opens the PDF in Preview. Nothing is saved to the log, marked, or
@@ -1207,7 +1242,7 @@ final class LogTableViewController: NSViewController,
         }
         let marks: [Selector] = [#selector(markCardRequested(_:)), #selector(markCardSent(_:)),
                                  #selector(markCardReceived(_:)), #selector(attachCard(_:)),
-                                 #selector(openCard(_:)), #selector(removeCard(_:)), #selector(sendCard(_:)),
+                                 #selector(removeCard(_:)), #selector(sendCard(_:)),
                                  #selector(uploadToLoTW(_:)), #selector(uploadToQRZLogbook(_:)),
                                  #selector(uploadToClubLog(_:)), #selector(uploadToEQSL(_:))]
         if let action = menuItem.action, marks.contains(action) {
