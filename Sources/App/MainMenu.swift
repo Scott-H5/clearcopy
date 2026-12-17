@@ -173,8 +173,10 @@ enum MainMenu {
         let menu = NSMenu(title: "Tools")
         menu.addItem(withTitle: "Check Log for LoTW and POTA…", action: #selector(LogTableViewController.checkLog(_:)),
                      keyEquivalent: "").target = logTable
-        menu.addItem(withTitle: "Replace in Log…", action: #selector(LogTableViewController.replaceInLog(_:)),
-                     keyEquivalent: "").target = logTable
+        // Replace in Log (ReplaceWindow.swift) is left out of this menu for
+        // now: it can change many contacts at once, and it needs more testing
+        // with uploaded contacts and backups before users have it. To bring it
+        // back, add its menu item here again; replaceInLog still works.
         return menu
     }
 
