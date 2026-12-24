@@ -18,7 +18,9 @@ final class KenwoodClient: RadioLink, @unchecked Sendable {
     private let baud: Int
     // The radio's settings: the chosen maker's at first, then its own
     // model's once it has said which it is (identify()).
-    private var radio: KenwoodRadio
+    // (Not private: KenwoodClient+ZeroBeat.swift uses it, as it does ask
+    // and change.)
+    private(set) var radio: KenwoodRadio
     // Which model it said it is. Asked once each time the port is opened,
     // so a different radio on the same port is noticed.
     private(set) var identity: RadioIdentity?
@@ -207,7 +209,7 @@ final class KenwoodClient: RadioLink, @unchecked Sendable {
 
     // Asks a question and returns the answer's value: "FA;" gets
     // "FA00014060000;", which gives "00014060000".
-    private func ask(_ code: String) throws -> String {
+    func ask(_ code: String) throws -> String {
         let port = try open()
         // Anything still arriving from an earlier question would be taken as
         // this answer, so it's thrown away first.
@@ -220,7 +222,7 @@ final class KenwoodClient: RadioLink, @unchecked Sendable {
     // radio answers "ID" once it has taken them all, so the wait for that
     // answer is the wait for the changes. A "?" in between means one was
     // refused (see reply(to:)).
-    private func change(_ commands: [String]) throws {
+    func change(_ commands: [String]) throws {
         let port = try open()
         port.discardInput()
         port.write(Array((commands.map { $0 + ";" } + ["ID;"]).joined().utf8))

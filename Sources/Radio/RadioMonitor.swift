@@ -193,6 +193,7 @@ final class RadioMonitor {
     // The network calls wait, so they're made here, one at a time.
     private let queue = DispatchQueue(label: "Clearcopy radio")
     private var polling = false
+    private var zeroBeating = false
     private var timer: Timer?
     private var tick = 0
     private var notAnsweringSince: Date?
@@ -295,6 +296,12 @@ final class RadioMonitor {
     // same until one is checked.
     var canSetSSBWidth: Bool { !isKenwood }
 
+    // Whether Clearcopy can tell this radio to zero beat: the built-in
+    // driver, on a model whose way of doing it is known.
+    var canZeroBeat: Bool {
+        settings?.builtIn == true && settings.flatMap { KenwoodRadio.forModel($0.model) }?.zeroBeat != nil
+    }
+
     // For the screen and for Command-R.
     var stateText: String {
         switch state {
@@ -379,7 +386,31 @@ final class RadioMonitor {
         change([command]) { reading, _ in done(reading) }
     }
 
-    // The same, trying each command until the radio takes one (see
+    // Has the radio zero beat, then reads it back. `done` gets what it did,
+    // or nil if the radio didn't take it or isn't connected. A second press
+    // while it's under way does nothing (the first one's answer is coming).
+    func runZeroBeat(done: @escaping @MainActor (ZeroBeatResult?) -> Void) {
+        guard !zeroBeating else { return }
+        guard let client, case .connected = state else { return done(nil) }
+        zeroBeating = true
+        queue.async {
+            let result = try? client.zeroBeat()
+            let reading = try? client.reading()
+            let status = reading.flatMap { try? client.status(mode: $0.mode) }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    let monitor = RadioMonitor.shared
+                    monitor.zeroBeating = false
+                    guard client === monitor.client else { return done(nil) }
+                    if let status { monitor.status = status }
+                    if let reading { monitor.set(.connected(reading)) }
+                    done(result)
+                }
+            }
+        }
+    }
+
+    // As change(_:done:), trying each command until the radio takes one (see
     // RigctldClient.setFirst). `done` also gets the one taken. Anything
     // but a frequency or mode also reads the status line's settings
     // again, so they're up to date when `done` says what changed.

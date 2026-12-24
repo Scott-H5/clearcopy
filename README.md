@@ -478,6 +478,14 @@ TS-590; please report it, with its name, so it can be added.
 | Control-Command-X | XIT on and off |
 | Control-Command-S | Split on and off |
 | Control-Command-V | Swap VFOs (or use the other VFO) |
+| Control-Command-Z | Zero beat: the radio tunes itself onto the CW signal you hear (Kenwood, KX3 and K3) |
+
+Zero beat says where it landed ("Zero beat, up 120 hertz, 14.06012
+megahertz"), or that it didn't move. With RIT on, the radio moves the RIT
+offset and leaves the frequency alone. It works in CW, with a radio
+connected directly (not through rigctld), and best with a narrow filter
+and one signal in it. On the KX3 and K3 it turns on CWT, the radio's
+tuning aid, and leaves it on. The KX2 isn't included.
 
 The tuning control is a slider to VoiceOver ("Tuning, 7025.30
 kilohertz"); each change is spoken, including turns of the radio's own

@@ -54,6 +54,20 @@ struct KenwoodRadio: Equatable {
     let rfGainMax: Int
     let audioMax: Int
     let squelchMax: Int
+    // How the radio is told to zero beat, or nil if Clearcopy can't tell it
+    // (see KenwoodClient+ZeroBeat.swift).
+    var zeroBeat: ZeroBeatStyle?
+
+    enum ZeroBeatStyle: Equatable {
+        // Kenwood's CA command. The TS-990 names the band first ("0", the
+        // main one); the others name none ("").
+        case command(band: String)
+        // Elecraft's buttons, as switch commands: SPOT, and the one that
+        // turns CWT on and off. The numbers differ on every model, and a
+        // wrong one presses some other button (one of them transmits), so
+        // a model not yet known has none.
+        case switches(spot: String, cwt: String)
+    }
 
     enum AGCStyle: Equatable {
         // TS-590: GC0 off, GC1 slow, GC2 fast; GC3 is "on again" and must
@@ -87,7 +101,7 @@ struct KenwoodRadio: Equatable {
         2031: ts590, 2037: ts590,   // TS-590S, TS-590SG
         2041: ts890,                // TS-890S
         2039: ts990,                // TS-990S
-        someElecraft: k3,
+        someElecraft: unknownElecraft,
         2029: k3, 2043: k3,         // Elecraft K3, K3S
         2044: kx2,                  // Elecraft KX2
         2045: kx3,                  // Elecraft KX3
@@ -97,22 +111,36 @@ struct KenwoodRadio: Equatable {
     // RF gain, volume and squelch run 0 to 255. Any Kenwood not listed
     // with its own is taken to be like it.
     private static let ts590 = KenwoodRadio(isElecraft: false, maxWatts: 100, preampDB: 12, attenuatorSteps: [12],
-                                            agc: .ts590, rfGainMax: 255, audioMax: 255, squelchMax: 255)
+                                            agc: .ts590, rfGainMax: 255, audioMax: 255, squelchMax: 255,
+                                            zeroBeat: .command(band: ""))
     // The TS-890S and TS-990S, from hamlib's ts890s.c and ts990s.c (not yet
     // checked on a radio): attenuator 6, 12 or 18 dB, AGC with a medium.
     // The TS-990S has 200 watts and a 20 dB preamp.
     private static let ts890 = KenwoodRadio(isElecraft: false, maxWatts: 100, preampDB: 12, attenuatorSteps: [6, 12, 18],
                                             attenuatorDigits: 1, agc: .numbered, namesReceiver: false,
-                                            rfGainMax: 255, audioMax: 255, squelchMax: 255)
+                                            rfGainMax: 255, audioMax: 255, squelchMax: 255,
+                                            zeroBeat: .command(band: ""))
     private static let ts990 = KenwoodRadio(isElecraft: false, maxWatts: 200, preampDB: 20, attenuatorSteps: [6, 12, 18],
                                             attenuatorDigits: 1, agc: .numbered,
-                                            rfGainMax: 255, audioMax: 255, squelchMax: 255)
-    private static let k3 = KenwoodRadio(isElecraft: true, maxWatts: 100, preampDB: 1, attenuatorSteps: [10],
-                                         agc: .elecraft, namesReceiver: false, rfGainMax: 100, audioMax: 60, squelchMax: 29)
+                                            rfGainMax: 255, audioMax: 255, squelchMax: 255,
+                                            zeroBeat: .command(band: "0"))
+    // An Elecraft that hasn't said which it is: the K3's settings, but no
+    // zero beat, as the KX3's buttons have other numbers.
+    private static let unknownElecraft = KenwoodRadio(isElecraft: true, maxWatts: 100, preampDB: 1, attenuatorSteps: [10],
+                                                      agc: .elecraft, namesReceiver: false, rfGainMax: 100, audioMax: 60, squelchMax: 29)
+    // Zero beat: on the K3 both are taps, SPOT 42 and CWT 40; on the KX3
+    // they share button 28, a tap for SPOT and a hold for CWT.
+    private static let k3: KenwoodRadio = {
+        var radio = unknownElecraft
+        radio.zeroBeat = .switches(spot: "SWT42", cwt: "SWT40")
+        return radio
+    }()
+    // (No zero beat on the KX2: Elecraft's table lists no CWT button for it.)
     private static let kx2 = KenwoodRadio(isElecraft: true, maxWatts: 12, preampDB: 1, attenuatorSteps: [10],
                                           agc: .elecraft, namesReceiver: false, rfGainMax: 100, audioMax: 60, squelchMax: 29)
     private static let kx3 = KenwoodRadio(isElecraft: true, maxWatts: 15, preampDB: 1, attenuatorSteps: [10],
-                                          agc: .elecraft, namesReceiver: false, rfGainMax: 100, audioMax: 60, squelchMax: 29)
+                                          agc: .elecraft, namesReceiver: false, rfGainMax: 100, audioMax: 60, squelchMax: 29,
+                                          zeroBeat: .switches(spot: "SWT28", cwt: "SWH28"))
 
     // The filter width command. "BW" on Elecraft, "FW" on the TS-590 (not
     // yet checked on a radio). Both are in tens of hertz: BW0050 is 500 Hz.
@@ -408,6 +436,17 @@ enum KenwoodCAT {
     // is "NR0"; "NB10" is on).
     static func isOn(_ body: String) -> Bool { body.first.map { $0 != "0" } ?? false }
 
+    // Whether an Elecraft's CWT is on, from "DS" in its extended form: eight
+    // characters of display text, a byte of icons, and a byte of more icons
+    // with CWT at bit 3. The top bit of both icon bytes is always 1; an
+    // answer that isn't so gives nil. (Text spaces come as "@", so none is
+    // lost in addByte.)
+    static func cwtOn(_ body: String) -> Bool? {
+        let bytes = body.unicodeScalars.map(\.value)
+        guard bytes.count == 10, bytes[8] & 0x80 != 0, bytes[9] & 0x80 != 0 else { return nil }
+        return bytes[9] & 0x08 != 0
+    }
+
     // Adds one byte from the radio to the answer being read. Returns the
     // answer, without its ";", when that byte is the ";" (and empties the
     // buffer for the next one); nil while the answer is still coming. Line
@@ -415,7 +454,9 @@ enum KenwoodCAT {
     static func addByte(_ byte: UInt8, to bytes: inout [UInt8]) -> String? {
         if byte == UInt8(ascii: ";") {
             defer { bytes.removeAll() }
-            return String(decoding: bytes, as: UTF8.self)
+            // One character for each byte, whatever it is: Elecraft's icon
+            // bytes are above 127, which UTF-8 would garble.
+            return String(String.UnicodeScalarView(bytes.map { UnicodeScalar($0) }))
         }
         if byte > 0x20 { bytes.append(byte) }
         return nil
