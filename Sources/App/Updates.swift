@@ -125,8 +125,14 @@ final class Updates: NSObject, SPUUpdaterDelegate, NSMenuItemValidation {
     }
 
     // The feed: a test one if set (see the top of this file), otherwise
-    // Info.plist's.
+    // Info.plist's. The test feed counts only when the app was started with
+    // "-updates.testFeed" on its command line. Why: a value saved in
+    // preferences (anything running as the user can write one) would
+    // otherwise point updates at another appcast. A command-line flag can't
+    // be left behind, so only someone who starts the app that way gets it.
+    // Sparkle's signature check still stops unsigned code either way.
     nonisolated func feedURLString(for updater: SPUUpdater) -> String? {
+        guard ProcessInfo.processInfo.arguments.contains("-" + Self.testFeedKey) else { return nil }
         let test = UserDefaults.standard.string(forKey: Self.testFeedKey) ?? ""
         return test.isEmpty ? nil : test
     }
