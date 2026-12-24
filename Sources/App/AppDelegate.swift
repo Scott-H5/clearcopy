@@ -368,7 +368,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
              ("XIT", #selector(toggleXIT(_:)), "x"),
              ("Split", #selector(toggleSplit(_:)), "s"),
              ("Swap VFOs", #selector(swapVFOs(_:)), "v")],
-            [("Band Scan", #selector(toggleBandScan(_:)), "c")],
+            [("Zero Beat", #selector(zeroBeat(_:)), "z"),
+             ("Band Scan", #selector(toggleBandScan(_:)), "c")],
         ]
         for group in groups {
             radioMenu.addItem(.separator())
@@ -468,6 +469,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func toggleXIT(_ sender: Any?) { RadioMonitor.shared.toggleXIT() }
     @objc func toggleSplit(_ sender: Any?) { RadioMonitor.shared.toggleSplit() }
     @objc func swapVFOs(_ sender: Any?) { RadioMonitor.shared.swapVFOs() }
+    // Radio > Zero Beat (Control-Command-Z).
+    @objc func zeroBeat(_ sender: Any?) { RadioMonitor.shared.zeroBeat() }
     @objc func toggleDualWatch(_ sender: Any?) { RadioMonitor.shared.toggleDualWatch() }
     @objc func bandUp(_ sender: Any?) { RadioMonitor.shared.changeBand(up: true) }
     @objc func bandDown(_ sender: Any?) { RadioMonitor.shared.changeBand(up: false) }

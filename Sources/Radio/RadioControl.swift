@@ -254,6 +254,33 @@ extension RadioMonitor {
         }
     }
 
+    // Radio > Zero Beat: the radio tunes itself onto the CW signal heard
+    // (KenwoodClient+ZeroBeat.swift). Says where it landed and how far it
+    // moved, or that it didn't move.
+    func zeroBeat() {
+        guard let reading else { return Speaker.announce(notConnectedText) }
+        guard canZeroBeat else { return Speaker.announce("\(radioName) can't zero beat from Clearcopy.") }
+        guard reading.mode.uppercased().hasPrefix("CW") else { return Speaker.announce("Zero beat is for CW.") }
+        runZeroBeat { result in
+            let monitor = RadioMonitor.shared
+            guard let result else { return Speaker.announce("\(monitor.radioName) didn't zero beat.") }
+            Speaker.say(.radio, full: Self.zeroBeatSpoken(result, hertz: monitor.reading?.hertz), cue: .radio)
+        }
+    }
+
+    // "Zero beat, up 120 hertz, 14.06012 megahertz."
+    static func zeroBeatSpoken(_ result: ZeroBeatResult, hertz: Int?) -> String {
+        guard result.finished else { return "Zero beat found no signal." }
+        guard let moved = result.moved else {
+            return result.byRIT ? "Zero beat done, with RIT." : "Zero beat done."
+        }
+        // The radio doesn't say which of the two it was.
+        guard moved != 0 else { return "Zero beat didn't move. Already on the signal, or none found." }
+        let distance = "\(moved > 0 ? "up" : "down") \(abs(moved)) hertz"
+        if result.byRIT { return "Zero beat, RIT \(distance)." }
+        return "Zero beat, \(distance)" + (hertz.map { ", \(RadioReading.trimmedMegahertz($0)) megahertz." } ?? ".")
+    }
+
     // Offset control: Up and Down, Delete to clear.
     // (Power, RF gain and squelch: changeLevel, in RadioMonitor.)
     func changeOffset(by hertz: Int) {

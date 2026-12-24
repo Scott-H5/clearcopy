@@ -202,7 +202,7 @@ it's scheduled for.
     tunes or changes mode on Return. Every other radio command is
     Control-Command and a letter (P preamp, A attenuator, G AGC, B noise
     blanker, N noise reduction, K peak filter, W dual watch, R RIT, X
-    XIT, S split, V swap VFOs), is in the Radio menu, and says what the radio actually
+    XIT, S split, V swap VFOs, Z zero beat), is in the Radio menu, and says what the radio actually
     did ("Preamp 12 dB"), or that the radio can't. None of them moves
     focus. Nothing that transmits is on a key that can be pressed by
     accident; Power only changes when you're in its control and press an

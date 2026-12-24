@@ -942,6 +942,14 @@ the radio, so this costs nothing. Swap VFOs is the same: swap ("G
 XCHG"), or if the radio can't (the TS-590SG and KX3 can't, through
 hamlib), use the other VFO ("V VFOB").
 
+Zero Beat (KenwoodClient+ZeroBeat.swift) has the radio tune itself onto
+the CW signal you hear. A Kenwood has a command for it (CA), and says
+when it has finished. An Elecraft hasn't, so Clearcopy presses its SPOT
+button by command, after making sure CWT is on: without CWT, SPOT only
+starts a steady tone. It then waits until the frequency stops changing.
+The button numbers differ on each model, so a model not listed gets none.
+`tools/radio-check/FakeRadio.swift` plays the radio's part in the check.
+
 The TS-590S and TS-590SG get AGC through Kenwood's own GC command
 (`RigctldClient.ts590Command`): hamlib's AGC command never reaches the
 radio, and its AGC reading is only what it was last told to set, so

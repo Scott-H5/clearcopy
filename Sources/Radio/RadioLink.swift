@@ -17,6 +17,9 @@ protocol RadioLink: AnyObject, Sendable {
     func strength() throws -> Int
     // Tries each command in turn until the radio takes one, and returns it.
     func setFirst(of commands: [String]) throws -> String
+    // Has the radio tune itself onto the CW signal heard, and says how far
+    // it moved. Takes up to about 3 seconds. Built-in driver only.
+    func zeroBeat() throws -> ZeroBeatResult
     // Closes the connection. The next call opens it again.
     func disconnect()
     // Which model the radio says it is, once it has been asked (the
@@ -27,6 +30,7 @@ protocol RadioLink: AnyObject, Sendable {
 
 extension RadioLink {
     var identity: RadioIdentity? { nil }
+    func zeroBeat() throws -> ZeroBeatResult { throw RadioFailure.rejected }
 }
 
 // A radio's model as it named itself: hamlib's number for it and its name

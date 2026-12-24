@@ -142,6 +142,52 @@ MainActor.assumeIsolated {
           "RF gain, volume and squelch as fractions of each radio's scale; L NR is refused")
     check(sent("X 1", kenwood590) == nil && sent("F", kenwood590) == nil, "a command the driver doesn't know is refused")
 
+    // Zero beat, against a pretend radio (FakeRadio.swift).
+    func zeroBeat(_ fake: FakeRadio) -> ZeroBeatResult? {
+        let client = KenwoodClient(path: fake.path, baud: 38_400,
+                                   radio: KenwoodRadio.forModel(fake.isKX3 ? 2045 : 2037)!)
+        defer { client.disconnect() }
+        return try? client.zeroBeat()
+    }
+    let ts590Signal = FakeRadio(elecraft: false, signalOffset: 120)
+    check(zeroBeat(ts590Signal) == ZeroBeatResult(moved: 120) && ts590Signal.commands.contains("CA1")
+          && !ts590Signal.commands.contains("CA0"), "TS-590 zero beat: CA1, waits for CA to answer 0, up 120 hertz")
+    let ts590Silent = FakeRadio(elecraft: false, signalOffset: nil)
+    check(zeroBeat(ts590Silent)?.finished == false && ts590Silent.commands.contains("CA0"),
+          "TS-590 zero beat with no signal: stopped with CA0 after 3 seconds")
+    check(zeroBeat(FakeRadio(elecraft: false, signalOffset: 120, rit: true)) == ZeroBeatResult(moved: nil, byRIT: true),
+          "TS-590 zero beat with RIT on: done, but how far isn't known")
+    let ts590Voice = FakeRadio(elecraft: false, signalOffset: 120, mode: "2")
+    check(zeroBeat(ts590Voice) == nil && !ts590Voice.commands.contains("CA1"), "no zero beat outside CW")
+
+    let kx3Signal = FakeRadio(elecraft: true, signalOffset: -80)
+    check(zeroBeat(kx3Signal) == ZeroBeatResult(moved: -80) && kx3Signal.cwtIsOn && !kx3Signal.isExtended,
+          "KX3 zero beat: CWT on first, then SPOT, down 80 hertz, and K3 mode put back")
+    check(zeroBeat(kx3Signal) == ZeroBeatResult(moved: 0) && kx3Signal.cwtIsOn
+          && kx3Signal.commands.filter { $0 == "SWH28" }.count == 1, "KX3 zero beat again: CWT is left on, not switched off")
+    let kx3Stuck = FakeRadio(elecraft: true, signalOffset: -80, cwtStuck: true)
+    check(zeroBeat(kx3Stuck) == nil && !kx3Stuck.commands.contains("SWT28"),
+          "KX3 without CWT: SPOT is never tapped (it would start a steady tone)")
+    let kx3Menu = FakeRadio(elecraft: true, signalOffset: -80, menu: "008")
+    check(zeroBeat(kx3Menu) == nil && !kx3Menu.commands.contains { $0.hasPrefix("SW") },
+          "KX3 in its menu: no button is pressed (they're number keys there)")
+    check(zeroBeat(FakeRadio(elecraft: true, signalOffset: 50, rit: true)) == ZeroBeatResult(moved: 50, byRIT: true),
+          "KX3 zero beat with RIT on: the RIT offset moves")
+
+    check(KenwoodRadio.forModel(2044)?.zeroBeat == nil && KenwoodRadio.forModel(KenwoodRadio.someElecraft)?.zeroBeat == nil
+          && KenwoodRadio.forModel(2029)?.zeroBeat == .switches(spot: "SWT42", cwt: "SWT40"),
+          "no buttons pressed on a KX2, or an Elecraft that hasn't said which it is; the K3 has its own numbers")
+    check(KenwoodCAT.cwtOn("@1406000\u{80}\u{8C}") == true && KenwoodCAT.cwtOn("@1406000\u{80}\u{84}") == false
+          && KenwoodCAT.cwtOn("@1406000") == nil && KenwoodCAT.cwtOn("@14060000A") == nil,
+          "CWT on or off from the KX3's display answer; anything else is unknown")
+    let zeroBeatSaid = { RadioMonitor.zeroBeatSpoken($0, hertz: 14_060_120) }
+    check(zeroBeatSaid(ZeroBeatResult(moved: 120)) == "Zero beat, up 120 hertz, 14.06012 megahertz."
+          && zeroBeatSaid(ZeroBeatResult(moved: -80, byRIT: true)) == "Zero beat, RIT down 80 hertz."
+          && zeroBeatSaid(ZeroBeatResult(moved: 0)) == "Zero beat didn't move. Already on the signal, or none found."
+          && zeroBeatSaid(ZeroBeatResult(moved: 0, finished: false)) == "Zero beat found no signal."
+          && zeroBeatSaid(ZeroBeatResult(moved: nil, byRIT: true)) == "Zero beat done, with RIT.",
+          "what a zero beat says")
+
     // Only the maker is chosen; the radio says which model it is. Kenwood's
     // ID answers and Elecraft's OM, as hamlib's kenwood.c and elecraft.c
     // read them.
