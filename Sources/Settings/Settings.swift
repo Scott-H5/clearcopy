@@ -107,6 +107,8 @@ enum Settings {
         static let radios = "radios"
         static let reportsBlanked = "reportsBlanked"
         static let currentRadio = "currentRadio"
+        static let goals = "statisticsGoals"
+        static let announcedGoals = "announcedGoals"
     }
 
     // MARK: - Radios
@@ -390,8 +392,13 @@ enum Settings {
         get { defaults.object(forKey: "logging.commandReturnOnly") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "logging.commandReturnOnly") }
     }
-    // The key that logs, in words, for messages ("press Command-Return").
-    static var logKeyWords: String { logWithCommandReturnOnly ? "Command-Return" : "Return" }
+    // Settings > Logging Form, "Log a contact with": Timer. Return in Callsign
+    // starts the contact's timer, and Command-Return logs it (LogTimer.swift).
+    // For forms that aren't a contest's; contest forms log as they always did.
+    static var logTimer: Bool {
+        get { defaults.object(forKey: "logging.timer") as? Bool ?? false }
+        set { defaults.set(newValue, forKey: "logging.timer") }
+    }
 
     // Settings > Band Plan (BandPlan.swift; v1.6 items 5 and 6): your
     // license class ("" until chosen: no warning without it), the plan
@@ -674,4 +681,18 @@ enum Settings {
 
     // (Your callsign and grid used to be kept here; they're now part of
     // each profile's station details. The old values become Home's.)
+
+    // MARK: - Statistics goals
+
+    // Your goals (Goals.swift), kept here and never in the log.
+    static var goals: [Goal] {
+        get { decoded(Key.goals) ?? [] }
+        set { encode(newValue, Key.goals) }
+    }
+
+    // The goal periods already said as met or missed, so they're not said again.
+    static var announcedGoals: Set<String> {
+        get { Set((decoded(Key.announcedGoals) as [String]?) ?? []) }
+        set { encode(Array(newValue).sorted(), Key.announcedGoals) }
+    }
 }

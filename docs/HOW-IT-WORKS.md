@@ -26,6 +26,8 @@ each file does and why, and has recipes for common changes.
     fill-ins are `Sources/Model/CWMessages.swift`; Settings > CW is
     `Sources/Settings/CWSettingsViewController.swift`.
 - `Sources/LogEntry`: the logging form.
+  - `LogEntryViewController+Timer.swift`: the timer in the form (start on
+    Return in Callsign, the timer line, dropped when the call changes).
   - `LogEntryViewController.swift`: the form's stored properties,
     building the window and the form (fields, Tab order), logging and
     clearing. Its other jobs are extensions in files beside it, one
@@ -201,6 +203,29 @@ each file does and why, and has recipes for common changes.
     makes every listed change at once, after backing up the log, through
     the same Undo as an edit (`replaceInLog` and `applyReplacement` in
     LogTableViewController.swift).
+  - `LogTimer.swift` (Sources/Model): the contact timer's start times
+    (Settings > Logging Form, "Timer"). Return in Callsign starts it;
+    Command-Return logs and ends it. Pure Foundation; checked by
+    tools/check-logtimer.sh.
+  - `Statistics.swift` (Sources/Model): Window > Statistics, the counting.
+    It filters the log by date (UTC, compared as text), contests, mode,
+    band, state, country, continent and grid, and groups the counts. Mode
+    is shown as logged unless grouped (Voice, Digital, CW, Other). Writes
+    nothing. Pure Foundation, so tools/check-statistics.sh tests it alone.
+  - `Goals.swift` (Sources/Model): goals for the statistics: a target, a
+    month or year, and a filter. Each goal's pace is a straight line over
+    the period, and a period that ended unmet or met is said once
+    (`announcedGoals` in Settings). Goals are kept in Settings, not the log.
+  - `StatisticsExport.swift` (Sources/Model): the counts as CSV or tab-
+    separated text, with a byte-order mark for Excel and Numbers, and a file
+    name that says the dates and contests.
+  - `StatisticsWindowController.swift`, `StatisticsFilterFields.swift` and
+    `GoalSheet.swift` (Sources/Statistics): the window (goals, then the
+    filter, the counts and the export), the filter controls it shares with
+    the goal sheet, and the sheet that adds or edits a goal. The window is
+    opened by `showStatistics` in AppDelegate (Window > Statistics,
+    Command-7). Missed or met goals are said when the log opens
+    (`announceEndedGoals`).
   - `SettingsWindowController.swift`: the window, a sidebar list of
     sections and a scroll area showing the chosen one. Each section's
     controls Tab round in their own loop; `spliceSidebar` puts the

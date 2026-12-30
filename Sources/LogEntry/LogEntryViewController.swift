@@ -126,6 +126,10 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
 
     // The line under the form that shows what the lookup found.
     let lookupLabel = NSTextField(wrappingLabelWithString: "")
+    // The contact's timer, when Settings > Logging Form has the timer on:
+    // when it started, and that Command-Return logs (LogEntryViewController+Timer.swift).
+    let timerLabel = NSTextField(wrappingLabelWithString: "")
+    var timer: (call: String, at: Date)?
     // Calls being looked up now. Each lookup runs to the end (they're
     // short and limited by a timeout), so a contact logged before its
     // lookup finished still gets its details, even if you've moved on to
@@ -281,6 +285,9 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
         let clocks = ClockBar()
 
         lookupLabel.preferredMaxLayoutWidth = 700
+        timerLabel.preferredMaxLayoutWidth = 700
+        timerLabel.isSelectable = true
+        timerLabel.isHidden = true
 
         searchField.placeholderString = "Search the log (Command-F)"
         searchField.setAccessibilityLabel("Search the log")
@@ -315,7 +322,7 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
         radioBar.alignment = .centerY
         radioBar.detachesHiddenViews = false
 
-        let stack = NSStackView(views: [clocks, radioButton, grid, lookupLabel, searchField, logHeading, logTable.view,
+        let stack = NSStackView(views: [clocks, radioButton, grid, lookupLabel, timerLabel, searchField, logHeading, logTable.view,
                                         detailsHeading, details.view, radioBar])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -462,7 +469,9 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
         // The form as typed, for Undo to put back.
         let typed = formState()
         let now = Date()
-        var qso = QSO(call: call, timeOn: Self.startTime(startedAt, call: call, now: now))
+        let start = timerInUse ? LogTimer.start(for: call, timer: timer, now: now)
+                               : Self.startTime(startedAt, call: call, now: now)
+        var qso = QSO(call: call, timeOn: start)
         // Every field on the form, by its ADIF name.
         for choice in formChoices {
             qso[choice.adif] = field(for: choice.adif).stringValue
@@ -533,7 +542,7 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
             noBandWarnedFor = call
             Speaker.Cue.warning.play()
             let radio = RadioMonitor.shared.reading == nil ? "The radio isn't connected. " : ""
-            Speaker.announce("No band. \(radio)Type the band or frequency, or press \(Settings.logKeyWords) again to log without it.")
+            Speaker.announce("No band. \(radio)Type the band or frequency, or press \(commandReturnOnlyHere ? "Command-Return" : "Return") again to log without it.")
             return
         }
         do {
@@ -636,6 +645,8 @@ final class LogEntryViewController: NSViewController, NSMenuItemValidation {
         spotFields = [:]
         spottedPark = nil
         startedAt = nil
+        timer = nil
+        showTimer()
         clubNumbers = nil
         filledExchange = nil
         callFromSKCC = nil

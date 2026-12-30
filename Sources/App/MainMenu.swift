@@ -405,6 +405,10 @@ enum MainMenu {
         let bandPlan = menu.addItem(withTitle: "Band Plan", action: #selector(AppDelegate.showBandPlan(_:)),
                                     keyEquivalent: "6")
         bandPlan.target = appDelegate
+        // Command-7: goals and counts of contacts (StatisticsWindowController.swift).
+        let statistics = menu.addItem(withTitle: "Statistics", action: #selector(AppDelegate.showStatistics(_:)),
+                                      keyEquivalent: "7")
+        statistics.target = appDelegate
         let next = menu.addItem(withTitle: "Next Window",
                                 action: #selector(AppDelegate.nextWindow(_:)), keyEquivalent: "`")
         let previous = menu.addItem(withTitle: "Previous Window",

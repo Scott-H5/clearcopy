@@ -545,10 +545,15 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
         return stack
     }
 
+    // The three choices: Command-Return only, Return or Command-Return, and the
+    // timer (which logs with Command-Return too, outside contest forms).
     @objc private func logKeyChanged(_ sender: NSPopUpButton) {
-        Settings.logWithCommandReturnOnly = sender.indexOfSelectedItem == 0
-        Speaker.announce(Settings.logWithCommandReturnOnly ? "Only Command-Return logs a contact."
-                         : "Return or Command-Return logs a contact.")
+        let choice = sender.indexOfSelectedItem
+        Settings.logTimer = choice == 2
+        if choice != 2 { Settings.logWithCommandReturnOnly = choice == 0 }
+        let said = ["Only Command-Return logs a contact.", "Return or Command-Return logs a contact.",
+                    "Timer on. Return in Callsign starts it, and Command-Return logs a contact."]
+        Speaker.announce(said[max(0, min(2, choice))])
     }
 
     // Builds the Logging Form tab for the profile in use: a heading, the
@@ -568,17 +573,19 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTe
         startingRow.spacing = 8
         // How a contact is logged: for every profile, so it's said so.
         if logKeyMenu.numberOfItems == 0 {
-            logKeyMenu.addItems(withTitles: ["Command-Return only", "Return or Command-Return"])
+            logKeyMenu.addItems(withTitles: ["Command-Return only", "Return or Command-Return",
+                                             "Timer: Return starts it, Command-Return logs"])
             logKeyMenu.setAccessibilityLabel("Log a contact with, for every profile")
             logKeyMenu.target = self
             logKeyMenu.action = #selector(logKeyChanged(_:))
         }
-        logKeyMenu.selectItem(at: Settings.logWithCommandReturnOnly ? 0 : 1)
+        logKeyMenu.selectItem(at: Settings.logTimer ? 2 : (Settings.logWithCommandReturnOnly ? 0 : 1))
         logKeyMenu.removeFromSuperview()
         let logKeyNote = NSTextField(wrappingLabelWithString:
             "Command-Return only: plain Return in the form logs nothing and says \"Command-Return logs\", so a "
             + "stray Return never logs a contact. Corrections are saved with the same key. This is for every "
-            + "profile.")
+            + "profile. Timer: Return in Callsign starts the contact's timer and moves on; Command-Return logs "
+            + "the contact, which ends it. Contest forms ignore the timer and log on Return as before.")
         logKeyNote.preferredMaxLayoutWidth = 520
         logKeyNote.isSelectable = true
         logKeyMenu.setAccessibilityLinkedUIElements([logKeyNote])

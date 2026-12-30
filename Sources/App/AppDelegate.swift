@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var decodesWindow: DecodesWindowController?
     // Window > Awards (Command-5), made the first time (AwardsWindowController.swift).
     var awardsWindow: AwardsWindowController?
+    var statisticsWindow: StatisticsWindowController?
     var bandPlanWindow: BandPlanWindowController?
     // Window > Activity (Command-2), made the first time (ActivityWindowController.swift).
     var activityWindow: ActivityWindowController?
@@ -100,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Countries.shared.fetchIfNeeded()
         install(logbook)
         LogList.setProfile(Settings.currentProfile.id, for: logbook.info.id)
+        announceEndedGoals()
         startBackupSchedule()
 
         updateTitle()
@@ -191,6 +193,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             decodesWindow = nil
             awardsWindow?.close()
             awardsWindow = nil
+            statisticsWindow?.close()
+            statisticsWindow = nil
             updateTitle()
             return
         }
@@ -802,6 +806,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             awardsWindow = awards
         }
         awardsWindow?.show()
+    }
+
+    // Window > Statistics (Command-7): the counts and goals (StatisticsWindowController.swift).
+    @objc func showStatistics(_ sender: Any?) {
+        guard let logbook else { return }
+        if statisticsWindow == nil {
+            statisticsWindow = StatisticsWindowController(logbook: logbook)
+        }
+        statisticsWindow?.show()
+    }
+
+    // Goals whose last period ended since they were last said: met or missed,
+    // once each. Said when the log opens, and kept in Activity.
+    private func announceEndedGoals() {
+        guard let logbook else { return }
+        let goals = Settings.goals
+        guard !goals.isEmpty else { return }
+        let results = Goals.ended(goals, contacts: logbook.contacts, today: Statistics.dayText(Date()),
+                                  announced: Settings.announcedGoals, lookup: Countries.shared.country(of:))
+        guard !results.isEmpty else { return }
+        var announced = Settings.announcedGoals
+        for result in results {
+            announced.insert(result.key)
+            Activity.shared.record("Statistics", "Goals", ok: !result.text.contains("missed"), latest: result.text)
+        }
+        Settings.announcedGoals = announced
+        Speaker.announce(results.map(\.text).joined(separator: " "))
     }
 
     @objc func showDecodes(_ sender: Any?) {

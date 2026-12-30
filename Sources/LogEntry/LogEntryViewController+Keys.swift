@@ -27,12 +27,18 @@ extension LogEntryViewController: NSTextFieldDelegate, NSSearchFieldDelegate {
         case #selector(NSResponder.insertNewline(_:)):
             // Command-Return is the Contact menu's Log Contact, which
             // takes it before the field does; plain Return logs only if
-            // Settings > Logging Form says so (Settings.logWithCommandReturnOnly).
+            // Settings > Logging Form says so (commandReturnOnlyHere).
             // A frequency or mode typed in Callsign ("14060", "CW") still
             // tunes with plain Return: that isn't logging.
-            if Settings.logWithCommandReturnOnly,
-               NSApp.currentEvent?.modifierFlags.contains(.command) != true,
-               RadioEntry.parse(callsignField.stringValue, currentHertz: RadioMonitor.shared.reading?.hertz) == nil {
+            let plainReturn = NSApp.currentEvent?.modifierFlags.contains(.command) != true
+            let isRadioEntry = RadioEntry.parse(callsignField.stringValue,
+                                                currentHertz: RadioMonitor.shared.reading?.hertz) != nil
+            // With the timer on, plain Return in Callsign starts it (not logging).
+            if timerInUse, plainReturn, !isRadioEntry, correctingID == nil, control === callsignField {
+                startTimer()
+                return true
+            }
+            if commandReturnOnlyHere, plainReturn, !isRadioEntry {
                 NSSound(named: "Tink")?.play()
                 Speaker.announce("Command-Return logs.")
                 return true
@@ -80,7 +86,11 @@ extension LogEntryViewController: NSTextFieldDelegate, NSSearchFieldDelegate {
         dupeWarning = correctingID == nil ? dupeText(for: call) : nil
         // The contact starts now, unless this call was already started
         // (leaving Callsign again doesn't restart it).
-        if correctingID == nil, Callsign.looksValid(call), startedAt?.call != call { startedAt = (call, Date()) }
+        if correctingID == nil, Callsign.looksValid(call), startedAt?.call != call, !timerInUse {
+            startedAt = (call, Date())
+        }
+        // With the timer on, the call the timer started for must still be the one in Callsign.
+        if timerInUse { timerCallChanged(to: call) }
         fillClubNumbers(for: call)
         fillExchange(for: call)
         fillParkFromSpots(for: call)
