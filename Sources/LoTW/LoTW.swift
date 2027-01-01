@@ -53,8 +53,9 @@ enum LoTW {
     // they were), from the chosen day on ("2020-01-01", or "" for all).
     static func toUpload(_ contacts: [QSO], from day: String) -> [QSO] {
         let start = day.isEmpty ? nil : QSO.date(adifDate: day.filter(\.isNumber), adifTime: "000000")
+        // A contact whose date or time can't be read is never sent (see QSO.unreadable).
         return contacts.filter { qso in
-            qso["lotw_qsl_sent"].uppercased() != "Y" && qso["lotw_qsl_rcvd"].uppercased() != "Y"
+            qso.isReadable && qso["lotw_qsl_sent"].uppercased() != "Y" && qso["lotw_qsl_rcvd"].uppercased() != "Y"
                 && start.map { qso.timeOn >= $0 } ?? true
         }
     }

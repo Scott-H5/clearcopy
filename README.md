@@ -40,6 +40,12 @@ Clearcopy is an everyday logger, used on the air with VoiceOver. It:
 - keeps separate logs, imports ADIF, ADX and log files in the SQL
   format (.sql), exports ADIF, ADX, CSV and Cabrillo, and backs up to a
   folder you choose
+- checks the log for what LoTW and POTA need, audits it against a file
+  from eQSL, LoTW or another program, and changes many contacts at once,
+  with a preview, a backup and Undo; backups can be restored or managed
+  from the File menu
+- counts contacts over the dates you choose, with goals that say whether
+  you're on track, and times each contact with a timer if you ask it to
 
 What comes next is shaped by the people using it: ideas and requests
 are welcome at sc_feedback@icloud.com or as an issue on GitHub.
@@ -1444,9 +1450,10 @@ the form. None of this needs the keyer.
 The File menu keeps everything about logs together at the top: **New
 Log** (a submenu: New Log…, New Contest Log…, New Test Log…), **Open
 Log** (a submenu of every log), **Delete This Log…** and **Show Log in
-Finder**. Then Import…, Export… and Back Up Now; then **Contests** (a
-submenu: Contest Score…, Show Contest Files, Save Profile as Contest…); then Save
-Contact and Close Window.
+Finder**. Then Import…, Export…, Back Up Now, **Restore from Backup** (a
+submenu of the backups beside the log) and Manage Backups…; then
+**Contests** (a submenu: Contest Score…, Show Contest Files, Save Profile
+as Contest…); then Save Contact and Close Window.
 
 Clearcopy starts with one log, the **main log**. You can make more:
 
@@ -1499,6 +1506,14 @@ quit.
 
 ## Backups
 
+**Back up your log before you import, change, audit, restore or delete
+anything.** Clearcopy has guardrails on the tools that change many
+contacts at once, and it backs up the log before the big changes. But
+no tool can undo everything, and a copy you make yourself is the only
+safe one if something goes wrong. Choose File > Back Up Now whenever you
+like, and keep a second copy in a folder you trust, such as iCloud Drive
+(see below).
+
 Clearcopy backs up the log each time it opens, and before imports,
 keeping the newest 20 beside the log (File > Show Log in Finder). Those
 go if the Mac or its drive does, so choose a second folder in
@@ -1516,8 +1531,91 @@ The newest 20 are kept there as "Clearcopy log 2026-11-16
 nothing when it works; a problem is said with the warning sound (one at
 quit is said the next time you open Clearcopy).
 
-To restore: quit Clearcopy, then copy a backup over Logbook.sqlite in
-the folder File > Show Log in Finder opens, renaming it Logbook.sqlite.
+**File > Restore from Backup** lists the backups beside the open log,
+newest first, with their date and time and size. Choose one, and after
+you confirm, the log is replaced with the contacts in it. Before anything
+changes, the log as it is now is backed up too, so you can restore again
+from the list. Edit > Undo takes the restore back, until you quit.
+
+**File > Manage Backups…** opens the same backups in a list, with buttons
+for the same actions. **Restore…** puts one back, as above. **Export a
+Copy…** saves a backup somewhere else, and the backup itself isn't
+changed. **Delete…** moves one to the Trash after you confirm, where you
+can put it back from. **Import a File…** adds a Clearcopy log file from
+elsewhere to the backups, under a new name, so no backup is replaced; it
+must be a Clearcopy log, or it isn't imported. Right-click a backup, or
+press VO-Shift-M, for the same actions. Escape closes the window.
+
+## Checking and changing the log
+
+**Back up first.** Before you audit, change many contacts or restore a
+backup, choose File > Back Up Now, and keep that copy somewhere other
+than this Mac until you've checked the result. Clearcopy also backs the
+log up before these tools make a change, and Edit > Undo takes their
+changes back, but a backup you made yourself is the one you can rely on.
+
+Three tools in the **Tools** menu look at the whole log, and change
+nothing unless you say so. Each one backs the log up first, and Edit >
+Undo takes its changes back.
+
+**Check Log for LoTW and POTA…** lists each contact that's missing
+something LoTW or POTA needs: a callsign, mode, band or frequency, a
+date and time, or a POTA park that the contact's special interest group
+doesn't match, or a POTA flag with no park to go with it. Each row is
+one problem, with its contact and service. Nothing is changed. To fix a
+contact, choose its row and press Edit Contact… from its shortcut menu
+(right-click, or VO-Shift-M), or double-click the row; the contact opens
+in the log. Check again afterwards to see what's left.
+
+**Audit Log from File…** compares your log with an ADIF (.adi, .adif or
+.txt) or ADX file from another source, such as eQSL, LoTW, QRZ or another
+logger. Choose the file. Each record is matched to a contact with the
+same callsign within five minutes; a record on the same day within half
+an hour is listed as a time difference. The table lists what would
+change, one row per contact, with a check box:
+
+- **Confirmations** (card, LoTW, eQSL, QRZ) start checked.
+- **Other fields, times and new contacts** start unchecked, because they
+  affect awards and uploads.
+- **Contacts missing from the file** are listed, and nothing is removed.
+
+Choose Apply to make the checked changes. The log is backed up first, and
+the file is never changed. Apply checks that the log hasn't changed since
+the file was compared, and everything it changes goes on one Undo step.
+
+**Change Many Contacts…** changes one field across many contacts. Choose
+the field, type the text to find and the text to put in its place, and
+choose whether it must match the whole field or only part of it. Then
+choose Preview. The table lists each contact the change would touch, with
+its text now (Was) and after (Becomes), and a check box for each. Every
+box starts checked. Uncheck the contacts to leave alone, and choose
+Replace to make the rest. Band, frequency, mode, date and time affect
+awards and uploads, so they're hidden until you tick **Show fields that
+affect awards and uploads**, and a change to them asks again.
+
+Tick **Fix the format of dates and times** to turn them into ADIF's form:
+2026-11-14 becomes 20261114, and 14:32 becomes 1432, in UTC. Only values
+with one clear reading are changed. A value such as 11/12/2026 could be
+either month first or day first, so it's left for you to check in Edit
+Contact, and Preview says how many there are.
+
+**Contacts whose date or time can't be read.** A stored date or time
+that isn't a real moment, such as 2026-11-14 with 14:32 written with a
+colon, is still kept. It's shown and exported as it is stored, and Check
+Log reports it. It's never uploaded, and it's left out of the export and
+of Copy, until you correct its date or time in Edit Contact or with Change
+Many Contacts. Saving its other fields leaves the text as it is.
+
+**Statistics** (Window > Statistics, Command-7) counts your contacts over
+a range of dates, shown as plain lines and a table, by mode, band and
+other fields you choose. Goals say whether you're on track, such as "CW
+this month: 14 of 25. 11 to go." Statistics can be exported as text or
+CSV for a spreadsheet. The goals message is spoken when the log opens.
+
+**The contact timer.** In Settings > Logging Form, set Log a contact with
+to Timer. Return in Callsign starts the timer for that call, and
+Command-Return logs the contact. The contact starts when the timer was
+started, so its length is real. If the call changes, the timer isn't used.
 
 ## Importing and exporting
 
@@ -1531,6 +1629,15 @@ Undo takes the import back out.
 or as a CSV spreadsheet. ADIF and ADX carry exactly the same fields; use
 whichever the other program or service asks for. Notes are private, so they're left out unless you tick
 Include QSO notes.
+
+Two things the export does on its own. A contact whose stored date or
+time can't be read (see Checking and changing the log) is left out, with
+a note saying how many; it stays in the log, and exports once corrected.
+And a contact with a park gets the POTA special interest fields that
+POTA's records use (SIG and SIG_INFO for their park, MY_SIG and
+MY_SIG_INFO for yours) when those fields are empty. What's in the log
+doesn't change; a special interest group set to something else, such as
+SOTA, is left as it is.
 
 To check importing and exporting without changing your Clearcopy log,
 run `tools/check-import-export.sh` (see Checks).
@@ -1569,6 +1676,16 @@ of them touch your Clearcopy log.
   uploads
 - `tools/check-clubs.sh`: club numbers
 - `tools/check-backups.sh`: backups
+- `tools/check-log-backups.sh`: restoring and managing backups, on a
+  log made for the check
+- `tools/check-audit.sh`: auditing a log against another program's file
+- `tools/check-bulk.sh`: Change Many Contacts, and the date and time
+  format fix
+- `tools/check-logcheck.sh`: Check Log for LoTW and POTA, and the POTA
+  export fields
+- `tools/check-statistics.sh`: Statistics and goals
+- `tools/check-logtimer.sh`: the contact timer
+- `tools/check-screen-size.sh`: every window fits a 1024 by 640 screen
 - `tools/check-distance.sh`: distance and bearing
 - `tools/check-logs.sh`: separate logs and test logs
 - `tools/check-activity.sh`: the Window > Activity list

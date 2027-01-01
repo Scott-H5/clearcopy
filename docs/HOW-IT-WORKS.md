@@ -12,6 +12,9 @@ each file does and why, and has recipes for common changes.
   - `Logs.swift`: File > New Log (New Log…, New Test Log…), Open Log, Delete This
     Log…, and switching logs safely.
   - `Backups.swift`: when backups are made and copied.
+  - `BackupRestore.swift`: File > Restore from Backup ▸ (the backups
+    beside the open log, newest first) and the restore itself: a
+    confirmation, a backup of the log as it is, then Edit > Undo.
   - `MainMenu.swift`: the menu bar, written in code.
   - `TextSize.swift`: the text size and font face (View > Make Text
     Bigger, and Settings > Text). Each control keeps its base font, and
@@ -191,18 +194,39 @@ each file does and why, and has recipes for common changes.
     contact, as plain rules with their sources. Read only.
   - `LogCheckWindow.swift` (Sources/LogTable): QSL > Check Log for LoTW and
     POTA, the list of what's missing.
-  - `BulkReplace.swift` (Sources/Model): Tools > Replace in Log, the rules.
+  - `BulkReplace.swift` (Sources/Model): Tools > Change Many Contacts, the rules,
+    and the date and time format fix (`adifForm`: 2026-11-14 to 20261114,
+    14:32 to 1432; unclear values such as 11/12/2026 are left alone).
     It finds the contacts a change would touch and refuses a change the
     log wouldn't accept (a call sign that doesn't look like one, a band not
     in the list, a date or time in the wrong form). Fields that affect
     awards and uploads (band, frequency, mode, date, time) are left out
     unless asked for, and the window warns before they change. Pure
     Foundation, so tools/check-bulk.sh tests it alone.
-  - `ReplaceWindow.swift` (Sources/LogTable): the Replace in Log window.
+  - `ReplaceWindow.swift` (Sources/LogTable): the Change Many Contacts window.
     It shows instructions, then the Preview results in a table. Replace
     makes every listed change at once, after backing up the log, through
     the same Undo as an edit (`replaceInLog` and `applyReplacement` in
     LogTableViewController.swift).
+  - `LogAudit.swift` (Sources/Model): Tools > Audit Log from File, the
+    comparison. It matches each record in another program's ADIF file to
+    the log (same call, times within 5 minutes; 30 minutes on the same day
+    is a time difference) and lists the changes. Confirmations (card,
+    LoTW, eQSL, QRZ) start checked; fields, times and new contacts start
+    unchecked. Nothing in a file removes anything from the log. Pure
+    Foundation; checked by tools/check-audit.sh.
+  - `LogAuditWindow.swift` (Sources/LogTable): the Audit Log from File
+    window. Choose File, then a table of rows with check boxes, then Apply.
+  - `LogBackups.swift` (Sources/Model): reads the Backups folder: lists
+    the backups, checks a file is a log, reads a backup's contacts (from a
+    copy, so the backup itself never changes), and names an imported file.
+    Pure Foundation; checked by tools/check-log-backups.sh.
+  - `BackupsWindow.swift` (Sources/LogTable): File > Manage Backups…. A
+    list of the backups with Restore, Export a Copy, Delete (to the Trash)
+    and Import a File.
+  - `LogAuditActions.swift` (Sources/App): applies the checked rows. It
+    refuses if the log changed since the file was compared, backs up the
+    log, and puts every change on one Edit > Undo step.
   - `LogTimer.swift` (Sources/Model): the contact timer's start times
     (Settings > Logging Form, "Timer"). Return in Callsign starts it;
     Command-Return logs and ends it. Pure Foundation; checked by
@@ -251,7 +275,8 @@ each file does and why, and has recipes for common changes.
   - `Database.swift`: a small, general wrapper around SQLite, the
     database built into macOS.
   - `LogDatabase.swift`: the log file's table (columns named after ADIF
-    fields), saving, loading, deleting, and backups.
+    fields), saving, loading, deleting, replacing the whole table (a
+    restore), and backups.
   - `Logbook.swift`: the list of contacts. It saves each change to the
     log file first, and only then changes the screen. The form and the table both
     "observe" it, so they update whenever it changes.
@@ -399,7 +424,11 @@ passed and the log changed (`logChangedSinceBackup`, set by a Logbook
 observer, cleared by each backup); at quit, if the log changed, it makes a fresh
 backup and copies it straight through (the app is ending, so no
 background task); File > Back Up Now does both and says how it went.
-`BackupCopy.swift` does the file work: the log goes in as
+File > Restore from Backup ▸ and File > Manage Backups… (`BackupRestore.swift`,
+`BackupsWindow.swift`) list the backups in the log's own Backups folder and
+put one back. A restore backs up the log as it is first, copies that backup
+to the backup folder too, replaces every contact in one transaction, and
+registers an Undo step. `BackupCopy.swift` does the file work: the log goes in as
 "Clearcopy log <date>.sqlite" by way of a ".partial" file moved into
 place, so a cut-short copy never looks complete; all but the newest 20
 logs are removed (never other files); cards are copied when new or a

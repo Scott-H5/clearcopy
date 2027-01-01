@@ -65,7 +65,9 @@ MainActor.assumeIsolated {
             var differences: [String] = []
             for (a, b) in zip(logbook.contacts, second.contacts) {
                 if a.call != b.call || a.timeOn != b.timeOn { differences.append("\(a.call): call or time"); continue }
-                for field in LogField.all where a[field.adif] != b[field.adif] {
+                for field in LogField.all where LogExport.exported(a, field.adif) != b[field.adif] {
+                    // The export fills an empty SIG and SIG_INFO (and MY_ pair) from the park,
+                    // so the value to compare with is what the export writes (LogExport.exported).
                     // Latitude and longitude pass through ADIF's minutes form,
                     // so allow a tiny rounding difference (about 2 metres).
                     if ["lat", "lon"].contains(field.adif), let x = Double(a[field.adif]), let y = Double(b[field.adif]),

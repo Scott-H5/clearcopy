@@ -102,7 +102,7 @@ enum LogExport {
     private static func values(_ qso: QSO, fields: [LogField]) -> [(name: String, value: String, multiline: Bool)] {
         var out = [("CALL", qso.call, false), ("QSO_DATE", qso.adifDate, false), ("TIME_ON", qso.adifTime, false)]
         for field in fields {
-            var value = qso[field.adif]
+            var value = exported(qso, field.adif)
             guard !value.isEmpty else { continue }
             switch field.adif {
             case "lat": value = ADIFLocation.adif(fromDecimal: value, isLatitude: true)
@@ -116,6 +116,28 @@ enum LogExport {
             out.append((field.adif.uppercased(), value, field.multiline))
         }
         return out
+    }
+
+    // A field's value as exported. POTA wants SIG and SIG_INFO (and the MY_
+    // pair) for a park, and Clearcopy keeps the park in its own fields, so
+    // an empty SIG is written as POTA and an empty SIG_INFO as the park. A
+    // SIG that is set to something else is left alone, and the park is not
+    // put into it. Only the export changes: the contact keeps what it has.
+    static func exported(_ qso: QSO, _ adif: String) -> String {
+        let value = qso[adif]
+        guard value.isEmpty else { return value }
+        switch adif {
+        case "sig":
+            return qso["pota_ref"].isEmpty ? "" : "POTA"
+        case "sig_info":
+            return qso["sig"].isEmpty || qso["sig"].uppercased() == "POTA" ? qso["pota_ref"] : ""
+        case "my_sig":
+            return qso["my_pota_ref"].isEmpty ? "" : "POTA"
+        case "my_sig_info":
+            return qso["my_sig"].isEmpty || qso["my_sig"].uppercased() == "POTA" ? qso["my_pota_ref"] : ""
+        default:
+            return ""
+        }
     }
 
     // One field: <NAME:LENGTH>VALUE, then a space. LENGTH is in bytes of
@@ -203,7 +225,7 @@ enum LogExport {
         let fields = fields(includeNotes: includeNotes)
         var rows = [(["CALL", "QSO_DATE", "TIME_ON"] + fields.map { $0.adif.uppercased() })]
         for qso in contacts {
-            rows.append([qso.call, qso.adifDate, qso.adifTime] + fields.map { qso[$0.adif] })
+            rows.append([qso.call, qso.adifDate, qso.adifTime] + fields.map { exported(qso, $0.adif) })
         }
         let text = rows.map { $0.map(csvCell).joined(separator: ",") }.joined(separator: "\r\n") + "\r\n"
         return Data(text.utf8)

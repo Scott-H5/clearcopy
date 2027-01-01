@@ -39,7 +39,8 @@ enum QSL {
         ("Club Log", "clublog_qso_upload_status"),
     ]
 
-    private static func isYes(_ value: String) -> Bool { ["Y", "V"].contains(value.uppercased()) }
+    // Y or V (verified) means confirmed. Shared with LogAudit.swift.
+    static func isYes(_ value: String) -> Bool { ["Y", "V"].contains(value.uppercased()) }
 
     // Confirmed by anything: a card, LoTW, eQSL or QRZ Logbook.
     static func isConfirmed(_ qso: QSO) -> Bool {

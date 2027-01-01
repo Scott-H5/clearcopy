@@ -143,15 +143,22 @@ public final class LogDatabase {
                 }
                 positions = (position("id"), position("call"), position("qso_date"), position("time_on"), fields)
             }
-            guard let at = positions,
-                  let id = UUID(uuidString: text(at.id) ?? ""),
-                  let timeOn = QSO.date(adifDate: text(at.date) ?? "", adifTime: text(at.time) ?? "")
-            else { return }
+            guard let at = positions, let id = UUID(uuidString: text(at.id) ?? "") else { return }
             var fields: [String: String] = [:]
             for (column, name) in at.fields {
                 if let value = text(column) { fields[name] = value }
             }
-            contacts.append(QSO(id: id, call: text(at.call) ?? "", timeOn: timeOn, storedFields: fields))
+            let call = text(at.call) ?? ""
+            let date = text(at.date) ?? "", time = text(at.time) ?? ""
+            // A date or time that isn't a real moment is still a contact: it's
+            // kept with its text as stored, so it can be seen and corrected
+            // (QSO.unreadable). Dropping it would hide it from the log, export
+            // and statistics.
+            if let timeOn = QSO.date(adifDate: date, adifTime: time) {
+                contacts.append(QSO(id: id, call: call, timeOn: timeOn, storedFields: fields))
+            } else {
+                contacts.append(QSO.unreadable(id: id, call: call, date: date, time: time, storedFields: fields))
+            }
         }
         return contacts
     }
@@ -160,8 +167,9 @@ public final class LogDatabase {
     // create, and an import saves every contact.
     private static let timestamp = ISO8601DateFormatter()
 
-    // Backup names: "Logbook 2026-11-14 143205Z.sqlite".
-    private static let backupName: DateFormatter = {
+    // Backup names: "Logbook 2026-11-14 143205Z.sqlite". Not private:
+    // LogBackups.swift reads the date back out of the name.
+    static let backupName: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "UTC")
@@ -217,6 +225,16 @@ public final class LogDatabase {
     func deleteAll(ids: [UUID]) throws {
         try database.transaction {
             for id in ids { try delete(id: id) }
+        }
+    }
+
+    // Replaces every contact in the log with `contacts`, as one transaction:
+    // if anything fails, the log keeps what it had. Used by File > Restore
+    // from Backup.
+    func replaceAll(_ contacts: [QSO]) throws {
+        try database.transaction {
+            try database.execute("DELETE FROM qso")
+            for qso in contacts { try insert(qso) }
         }
     }
 

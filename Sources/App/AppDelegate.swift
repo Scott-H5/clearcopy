@@ -29,6 +29,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // Window > Awards (Command-5), made the first time (AwardsWindowController.swift).
     var awardsWindow: AwardsWindowController?
     var statisticsWindow: StatisticsWindowController?
+    var auditWindow: LogAuditWindow?
+    // File > Manage Backups…, made the first time (BackupsWindow.swift).
+    var backupsWindow: BackupsWindow?
     var bandPlanWindow: BandPlanWindowController?
     // Window > Activity (Command-2), made the first time (ActivityWindowController.swift).
     var activityWindow: ActivityWindowController?
@@ -40,6 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let profileMenu = NSMenu(title: "Profile")
     // File > Open Log: your logs (Logs.swift). Refilled when they change.
     let logMenu = NSMenu(title: "Open Log")
+    // File > Restore from Backup ▸: the backups beside the log. Refilled as
+    // the menu opens (BackupRestore.swift).
+    let restoreMenu = NSMenu(title: "Restore from Backup")
     // The CW menu (CW.swift): WinKeyer, messages F1 to F8.
     let cwMenu = NSMenu(title: "CW")
 
@@ -195,6 +201,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             awardsWindow = nil
             statisticsWindow?.close()
             statisticsWindow = nil
+            auditWindow?.close()
+            auditWindow = nil
+            backupsWindow?.close()
+            backupsWindow = nil
             updateTitle()
             return
         }

@@ -24,8 +24,23 @@ public struct QSO: Equatable {
     // ADIF: CALL
     var call: String
     // ADIF: QSO_DATE and TIME_ON. Always saved, shown and exported in
-    // UTC, as ADIF requires.
-    var timeOn: Date
+    // UTC, as ADIF requires. Changing it makes a real moment, so any
+    // unreadable text kept below is dropped (see didSet).
+    var timeOn: Date {
+        didSet {
+            storedDate = nil
+            storedTime = nil
+        }
+    }
+    // The date and time text exactly as the log stores them, but only when
+    // that text isn't a real moment (ADIF's form, or a moment that exists).
+    // Such a contact is kept, shown and exported as it is stored, so nothing
+    // is lost or changed by loading it. It is never uploaded, and Check Log
+    // reports it, until its date or time is corrected.
+    private(set) var storedDate: String?
+    private(set) var storedTime: String?
+    // False for a contact whose stored date or time couldn't be read.
+    var isReadable: Bool { storedDate == nil && storedTime == nil }
     // All other fields, by lower-case ADIF name. Empty fields are left out.
     private(set) var fields: [String: String] = [:]
 
@@ -36,10 +51,12 @@ public struct QSO: Equatable {
         self.call = call
         self.timeOn = timeOn
         for (name, value) in fields { self[name] = value }
-        self.rstSent = rstSent
-        self.rstReceived = rstReceived
-        self.comment = comment
-        self.notes = notes
+        // An empty parameter leaves what `fields` gave: the defaults are empty,
+        // and they must not erase an RST or comment passed in `fields`.
+        if !rstSent.isEmpty { self.rstSent = rstSent }
+        if !rstReceived.isEmpty { self.rstReceived = rstReceived }
+        if !comment.isEmpty { self.comment = comment }
+        if !notes.isEmpty { self.notes = notes }
     }
 
     // A contact read back from the log file, whose fields were already
@@ -49,6 +66,29 @@ public struct QSO: Equatable {
         self.call = call
         self.timeOn = timeOn
         self.fields = storedFields
+    }
+
+    // A contact read back from the log file whose stored date or time isn't a
+    // real moment (LogDatabase.loadAll). Its text is kept as stored.
+    static func unreadable(id: UUID, call: String, date: String, time: String,
+                           storedFields: [String: String]) -> QSO {
+        var qso = QSO(id: id, call: call, timeOn: .distantPast, storedFields: storedFields)
+        qso.storedDate = date
+        qso.storedTime = time
+        return qso
+    }
+
+    // Sets the date and time from text, for a correction. A real moment becomes
+    // the contact's moment. Anything else is kept as typed, and the contact
+    // stays unreadable until it is fixed.
+    mutating func setDateAndTime(adifDate date: String, adifTime time: String) {
+        if let moment = QSO.date(adifDate: date, adifTime: time) {
+            timeOn = moment
+        } else {
+            timeOn = .distantPast
+            storedDate = date
+            storedTime = time
+        }
     }
 
     // Reads or changes a field by its ADIF name: qso["gridsquare"].
@@ -92,17 +132,19 @@ public struct QSO: Equatable {
 
     // MARK: - Dates and times as text
 
-    // For the screen: "2026-11-14", "1432" and "14:32:05".
-    var utcDateText: String { Self.utcDate.string(from: timeOn) }
-    var utcTimeText: String { Self.utcTime.string(from: timeOn) }
+    // For the screen: "2026-11-14", "1432" and "14:32:05". An unreadable
+    // contact shows its stored text instead.
+    var utcDateText: String { storedDate ?? Self.utcDate.string(from: timeOn) }
+    var utcTimeText: String { storedTime ?? Self.utcTime.string(from: timeOn) }
     // The same time with a colon ("19:49"), for the screen. utcTimeText stays
     // without one: exports and their tests use it.
-    var utcClockText: String { Self.utcClock.string(from: timeOn) }
-    var utcTimeWithSeconds: String { Self.utcTimeSeconds.string(from: timeOn) }
+    var utcClockText: String { storedTime ?? Self.utcClock.string(from: timeOn) }
+    var utcTimeWithSeconds: String { storedTime ?? Self.utcTimeSeconds.string(from: timeOn) }
 
-    // For the log file and ADIF: "20261114" and "143205".
-    var adifDate: String { Self.adifDateFormat.string(from: timeOn) }
-    var adifTime: String { Self.adifTimeFormat.string(from: timeOn) }
+    // For the log file and ADIF: "20261114" and "143205". An unreadable
+    // contact gives its stored text, so saving or exporting doesn't change it.
+    var adifDate: String { storedDate ?? Self.adifDateFormat.string(from: timeOn) }
+    var adifTime: String { storedTime ?? Self.adifTimeFormat.string(from: timeOn) }
 
     // Turns ADIF's date and time back into a moment in time. ADIF allows
     // TIME_ON with or without seconds ("1432" or "143205"). Impossible

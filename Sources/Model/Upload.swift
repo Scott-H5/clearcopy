@@ -61,7 +61,11 @@ enum UploadService: String, CaseIterable {
     // ("2020-01-01"; empty for all).
     func toUpload(_ contacts: [QSO], from day: String) -> [QSO] {
         let start = day.isEmpty ? nil : QSO.date(adifDate: day.filter(\.isNumber), adifTime: "000000")
-        return contacts.filter { qso in !isUploaded(qso) && start.map { qso.timeOn >= $0 } ?? true }
+        // A contact whose date or time can't be read is never sent: its real
+        // moment is unknown (see QSO.unreadable).
+        return contacts.filter { qso in
+            qso.isReadable && !isUploaded(qso) && start.map { qso.timeOn >= $0 } ?? true
+        }
     }
 }
 

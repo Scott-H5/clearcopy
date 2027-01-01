@@ -95,7 +95,7 @@ final class LogTableViewController: NSViewController,
     private var logbook: Logbook
     // The log check window, kept while it's open (LogCheckWindow.swift).
     private var logCheckWindow: LogCheckWindow?
-    // Replace in Log, kept while it's open (ReplaceWindow.swift).
+    // Change Many Contacts, kept while it's open (ReplaceWindow.swift).
     private var replaceWindow: ReplaceWindow?
     private let tableView = LogTableView()
 
@@ -898,13 +898,25 @@ final class LogTableViewController: NSViewController,
     // send it. Changes nothing (LogCheck.swift, LogCheckWindow.swift).
     @objc func checkLog(_ sender: Any?) {
         let contacts = logbook.contacts
-        let window = LogCheckWindow(problems: LogCheck.problems(in: contacts), contactsChecked: contacts.count)
+        let window = LogCheckWindow(problems: LogCheck.problems(in: contacts), contactsChecked: contacts.count,
+                                    edit: { [weak self] id in self?.editCheckedContact(id) })
         logCheckWindow = window
         window.showWindow(nil)
         window.window?.makeKeyAndOrderFront(nil)
     }
 
-    // Tools > Replace in Log…: change one field's text across the log. Preview
+    // From the Check Log window: shows the contact in the log (every contact is
+    // shown, so it can be found) and opens its Edit Contact sheet on the log window.
+    func editCheckedContact(_ id: UUID) {
+        guard logbook.index(of: id) != nil else {
+            return Speaker.announce("That contact is no longer in the log.")
+        }
+        highlight(id: id)
+        view.window?.makeKeyAndOrderFront(nil)
+        openEditor(id: id)
+    }
+
+    // Tools > Change Many Contacts…: change one field's text across the log. Preview
     // first; the log is backed up before the change, and the change goes on
     // Undo (BulkReplace.swift, ReplaceWindow.swift).
     @objc func replaceInLog(_ sender: Any?) {
@@ -933,7 +945,7 @@ final class LogTableViewController: NSViewController,
         }
         let updated = BulkReplace.apply(rule, to: contacts)
         guard !updated.isEmpty else { return 0 }
-        replace(updated, action: "Replace in Log", said: "Replaced in \(updated.count) \(updated.count == 1 ? "contact" : "contacts").")
+        replace(updated, action: "Change Many Contacts", said: "Replaced in \(updated.count) \(updated.count == 1 ? "contact" : "contacts").")
         return updated.count
     }
 
@@ -1162,13 +1174,19 @@ final class LogTableViewController: NSViewController,
     // pasted contact doesn't point at it; the card's text comes along.
 
     @objc func copy(_ sender: Any?) {
-        let contacts = tableView.selectedRowIndexes.compactMap { contact(atRow: $0) }
-            .sorted { $0.timeOn < $1.timeOn }
-        guard !contacts.isEmpty else { return NSSound.beep() }
+        // A contact whose date or time can't be read is left out, as in File > Export.
+        let selected = tableView.selectedRowIndexes.compactMap { contact(atRow: $0) }
+        let contacts = selected.filter(\.isReadable).sorted { $0.timeOn < $1.timeOn }
+        guard !contacts.isEmpty else {
+            NSSound.beep()
+            return Speaker.announce("Nothing copied. The date or time of the selected contact can't be read.")
+        }
         let text = String(decoding: LogExport.adif(contacts, includeNotes: true), as: UTF8.self)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        Speaker.announce(contacts.count == 1 ? "Copied 1 contact." : "Copied \(contacts.count) contacts.")
+        let skipped = selected.count - contacts.count
+        Speaker.announce((contacts.count == 1 ? "Copied 1 contact." : "Copied \(contacts.count) contacts.")
+            + (skipped > 0 ? " \(skipped) left out, because the date or time can't be read." : ""))
     }
 
     @objc func paste(_ sender: Any?) {

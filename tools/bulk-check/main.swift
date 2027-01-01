@@ -1,6 +1,6 @@
 // tools/bulk-check/main.swift
 //
-// Checks Replace in Log (BulkReplace.swift) on made-up contacts. Run it with
+// Checks Change Many Contacts (BulkReplace.swift) on made-up contacts. Run it with
 // tools/check-bulk.sh.
 
 import Foundation
@@ -69,4 +69,37 @@ check(BulkReplace.problem(with: badDate) != nil, "a date that isn't eight digits
 var freq = BulkReplace.Rule(field: "freq", find: "14.020", replacement: "21.020", wholeField: true, allowProtected: true)
 check(BulkReplace.problem(with: freq) == nil, "a frequency in MHz is accepted")
 check(BulkReplace.warning(for: "band") != nil, "a band change comes with a warning")
+// Format fixes: dates and times with one clear reading become ADIF's form.
+let fix = BulkReplace.Rule(field: "qso_date", find: "", replacement: "", wholeField: true, allowProtected: true, fixesFormat: true)
+check(BulkReplace.replaced("2026-11-14", with: fix) == "20261114", "a dash date becomes eight digits")
+check(BulkReplace.replaced("2026/1/4", with: fix) == "20260104", "a slash date with one-digit month and day is padded")
+check(BulkReplace.replaced("20261114", with: fix) == nil, "a date already in ADIF's form is left alone")
+check(BulkReplace.replaced("11/12/2026", with: fix) == nil, "a day-first or month-first date is left alone")
+check(BulkReplace.replaced("2026-02-30", with: fix) == nil, "a date that isn't a real day is left alone")
+let timeFix = BulkReplace.Rule(field: "time_on", find: "", replacement: "", wholeField: true, allowProtected: true, fixesFormat: true)
+check(BulkReplace.replaced("14:32", with: timeFix) == "1432", "a colon time becomes four digits")
+check(BulkReplace.replaced("14:32:05", with: timeFix) == "143205", "a time with seconds keeps them")
+check(BulkReplace.replaced("1432Z", with: timeFix) == "1432", "a time with Z is changed to plain digits")
+check(BulkReplace.replaced("14:32 UTC", with: timeFix) == "1432", "a time with UTC is changed to plain digits")
+check(BulkReplace.replaced("9:05", with: timeFix) == "0905", "a one-digit hour is padded")
+check(BulkReplace.replaced("1432", with: timeFix) == nil, "a time already in ADIF's form is left alone")
+check(BulkReplace.replaced("25:00", with: timeFix) == nil, "an hour past 23 is left alone")
+check(BulkReplace.replaced("2pm", with: timeFix) == nil, "a time in words is left alone")
+check(BulkReplace.problem(with: fix) == nil, "a date fix is allowed once the protected fields are shown")
+check(BulkReplace.problem(with: BulkReplace.Rule(field: "qso_date", find: "", replacement: "", wholeField: true, fixesFormat: true)) != nil, "a date fix needs the protected fields shown")
+check(BulkReplace.problem(with: BulkReplace.Rule(field: "name", find: "", replacement: "", wholeField: true, allowProtected: true, fixesFormat: true)) != nil, "a format fix is refused for a field that isn't a date or time")
+// A loaded contact keeps its date and time as a moment, so they are always
+// in ADIF's form: a format fix has nothing to change in it (stored values
+// that aren't in that form are not loaded at all).
+let messy = [contact(["call": "N1AAA"]), contact(["call": "N2BBB"])]
+check(BulkReplace.apply(fix, to: messy).isEmpty, "a format fix changes nothing in contacts already in ADIF's form")
+check(BulkReplace.unfixableCount(in: messy, field: "qso_date") == 0, "no loaded date is left unclear")
+check(BulkReplace.unfixableCount(in: messy, field: "time_on") == 0, "no loaded time is left unclear")
+// Find and replace reads and writes the date through the moment, so a date change is real.
+let dateRule = BulkReplace.Rule(field: "qso_date", find: "20261114", replacement: "20261115", wholeField: true, allowProtected: true)
+check(BulkReplace.changes(in: messy, rule: dateRule).map(\.old) == ["20261114", "20261114"], "a date replacement finds the date in the moment")
+let moved = BulkReplace.apply(dateRule, to: messy)
+check(moved.count == 2 && moved.allSatisfy { $0.adifDate == "20261115" && $0.adifTime == "143205" }, "a date replacement moves the contact's moment, keeping its time")
+let badDay = BulkReplace.Rule(field: "qso_date", find: "20261114", replacement: "20261330", wholeField: true, allowProtected: true)
+check(BulkReplace.problem(with: badDay) != nil, "a date replacement that isn't a real day is refused before the preview")
 print("PASS bulk replace: \(changes.count) change in the sample")

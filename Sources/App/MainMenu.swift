@@ -24,7 +24,7 @@ enum MainMenu {
         menuBar.addItem(submenu: appDelegate.radioMenu)
         menuBar.addItem(submenu: appDelegate.cwMenu)
         menuBar.addItem(submenu: speechMenu(logEntry: logEntry, appDelegate: appDelegate))
-        menuBar.addItem(submenu: toolsMenu(logTable: logEntry.logTable))
+        menuBar.addItem(submenu: toolsMenu(logTable: logEntry.logTable, appDelegate: appDelegate))
         menuBar.addItem(submenu: windowMenu(appDelegate: appDelegate))
         menuBar.addItem(submenu: helpMenu(appDelegate: appDelegate))
         return menuBar
@@ -107,6 +107,13 @@ enum MainMenu {
         let backUp = menu.addItem(withTitle: "Back Up Now", action: #selector(AppDelegate.backUpNow(_:)),
                                   keyEquivalent: "")
         backUp.target = appDelegate
+        // Restore from Backup ▸ lists the backups beside the log and restores
+        // one after a confirmation (BackupRestore.swift). Manage Backups…
+        // opens the list with Export, Delete and Import (BackupsWindow.swift).
+        appDelegate.restoreMenu.delegate = appDelegate
+        menu.addItem(withTitle: "Restore from Backup", action: nil, keyEquivalent: "").submenu = appDelegate.restoreMenu
+        menu.addItem(withTitle: "Manage Backups…", action: #selector(AppDelegate.showBackups(_:)),
+                     keyEquivalent: "").target = appDelegate
         menu.addItem(.separator())
         // Contest files (Contest.swift): open their folder, or save the
         // profile in use as one.
@@ -169,14 +176,19 @@ enum MainMenu {
 
     // Tools: checks and other work on the log as a whole, that changes nothing
     // unless it says so. Log tools go here as they're added (LogCheck.swift).
-    private static func toolsMenu(logTable: LogTableViewController) -> NSMenu {
+    private static func toolsMenu(logTable: LogTableViewController, appDelegate: AppDelegate) -> NSMenu {
         let menu = NSMenu(title: "Tools")
         menu.addItem(withTitle: "Check Log for LoTW and POTA…", action: #selector(LogTableViewController.checkLog(_:)),
                      keyEquivalent: "").target = logTable
-        // Replace in Log (ReplaceWindow.swift) is left out of this menu for
-        // now: it can change many contacts at once, and it needs more testing
-        // with uploaded contacts and backups before users have it. To bring it
-        // back, add its menu item here again; replaceInLog still works.
+        // Audit Log from File (LogAuditWindow.swift): compares the log with an
+        // ADIF file from another source, and changes only what's checked.
+        menu.addItem(withTitle: "Audit Log from File…", action: #selector(AppDelegate.auditLog(_:)),
+                     keyEquivalent: "").target = appDelegate
+        // Change Many Contacts (ReplaceWindow.swift): changes one field's text across
+        // the log, after a preview. Back in the menu for testing (2027-01-01);
+        // the log is backed up first and the change goes on Undo.
+        menu.addItem(withTitle: "Change Many Contacts…", action: #selector(LogTableViewController.replaceInLog(_:)),
+                     keyEquivalent: "").target = logTable
         return menu
     }
 

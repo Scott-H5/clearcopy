@@ -1,12 +1,14 @@
 // ReplaceWindow.swift
 //
-// Tools > Replace in Log…: change one field's text across the log. You choose
-// the field and type the text to find and its replacement, then Preview. The
-// table holds only the results: each contact the change would touch, with its
-// text now and after. Replace makes every one of those changes at once. The
-// log is backed up first, and the change goes on Undo (Edit menu). To leave
-// some out, change the find text and preview again. BulkReplace.swift works
-// out the changes.
+// Tools > Change Many Contacts…: change one field's text across the log. You choose
+// the field and type the text to find and its replacement, then Preview. Or
+// tick "Fix the format of dates and times" to turn LoTW's date and time
+// problems into ADIF's form (BulkReplace.adifForm). The
+// table holds the results: each contact the change would touch, with its text
+// now and after, and a check box. Every box starts checked; Replace makes the
+// checked changes only, so an unchecked contact is left as it is. The log is
+// backed up first, and the change goes on Undo (Edit menu). BulkReplace.swift
+// works out the changes.
 //
 // Escape closes it (EscapeWindow). Opened from the Tools menu.
 
@@ -21,11 +23,16 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
     private let instructions = NSTextField(wrappingLabelWithString: """
         How this works:
         1. Choose the field to change, and the match. Whole field changes only a contact whose field is exactly the text to find. Part of field changes every place the text appears.
-        2. Type the text to find, and the text to put in its place.
-        3. Choose Preview. The table lists each contact the change would touch. Nothing is changed yet.
-        4. Choose Replace to make all the listed changes. The log is backed up first, and Edit > Undo takes them back. To leave some out, change the text and Preview again.
+        2. Type the text to find, and the text to put in its place. Or tick Fix the format of dates and times, to turn dates and times into ADIF's form (2026-11-14 becomes 20261114, 14:32 becomes 1432). No text is needed for that.
+        3. Choose Preview. The table lists each contact the change would touch, with every box checked. Nothing is changed yet.
+        4. Uncheck any contact to leave it as it is. Choose Replace to make the checked changes. The log is backed up first, and Edit > Undo takes them back.
         """)
     private let fieldMenu = NSPopUpButton()
+    // Turns the find and replace rows off, and offers only the date and the time: for LoTW's format problems.
+    private let formatBox = NSButton(checkboxWithTitle: "Fix the format of dates and times (ADIF form, UTC)",
+                                     target: nil, action: nil)
+    // The rows for find and replace, hidden while the format fix is on.
+    private var textRows: [NSGridRow] = []
     // Off by default: band, frequency, mode, date and time are only offered when asked for.
     private let protectedBox = NSButton(checkboxWithTitle: "Show fields that affect awards and uploads (band, frequency, mode, date, time)",
                                         target: nil, action: nil)
@@ -46,6 +53,9 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
     // What the preview showed: the rule, and the changes it found.
     private var previewedRule: BulkReplace.Rule?
     private var previewedChanges: [BulkReplace.Change] = []
+    // The contacts whose changes are checked to be made. Every contact in a
+    // preview starts checked; one row is one contact's change.
+    private var checked = Set<UUID>()
 
     // `allContacts` gives every contact in the log. `apply` makes the change to
     // the given contacts and returns how many it changed.
@@ -54,7 +64,7 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         self.apply = apply
         let window = EscapeWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 480),
                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-        window.title = "Replace in Log"
+        window.title = "Change Many Contacts"
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 480, height: 320)
         super.init(window: window)
@@ -69,6 +79,9 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         fieldMenu.setAccessibilityLabel("Field to change")
         protectedBox.target = self
         protectedBox.action = #selector(protectedChanged(_:))
+        formatBox.target = self
+        formatBox.action = #selector(formatChanged(_:))
+        formatBox.setAccessibilityHelp("Turns dates and times into ADIF's form. Find and replace are not used.")
         showFields(keepingChoice: nil)
         fieldMenu.target = self
         fieldMenu.action = #selector(choiceChanged(_:))
@@ -93,6 +106,10 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         replaceButton.isEnabled = false
         replaceButton.keyEquivalent = "\r"
 
+        let apply = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("apply"))
+        apply.title = "Apply"
+        apply.width = 60
+        table.addTableColumn(apply)
         let calls = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("contact"))
         calls.title = "Contact"
         calls.width = 170
@@ -113,11 +130,12 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         scroll.documentView = table
         scroll.hasVerticalScroller = true
         scroll.translatesAutoresizingMaskIntoConstraints = false
-        scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
+        scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 80).isActive = true
 
         let grid = NSGridView(views: [
             [FieldLabel("Field"), fieldMenu],
             [NSView(), protectedBox],
+            [NSView(), formatBox],
             [FieldLabel("Find"), findField],
             [FieldLabel("Replace with"), replaceField],
             [FieldLabel("Match"), matchMenu],
@@ -125,6 +143,7 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         grid.column(at: 0).xPlacement = .trailing
         grid.rowSpacing = 8
         grid.rowAlignment = .firstBaseline
+        textRows = [grid.row(at: 3), grid.row(at: 4), grid.row(at: 5)]
 
         let buttons = NSStackView(views: [previewButton, replaceButton])
         buttons.orientation = .horizontal
@@ -153,17 +172,26 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         ])
     }
 
-    // The rule as typed.
+    // The rule as typed (or as set for a format fix, which uses no text).
     private func rule() -> BulkReplace.Rule {
         let chosen = shownFields[max(0, fieldMenu.indexOfSelectedItem)].adif
-        return BulkReplace.Rule(field: chosen, find: findField.stringValue, replacement: replaceField.stringValue,
-                                wholeField: matchMenu.indexOfSelectedItem == 0,
-                                allowProtected: protectedBox.state == .on)
+        let fixing = formatBox.state == .on
+        return BulkReplace.Rule(field: chosen,
+                                find: fixing ? "" : findField.stringValue,
+                                replacement: fixing ? "" : replaceField.stringValue,
+                                wholeField: fixing || matchMenu.indexOfSelectedItem == 0,
+                                allowProtected: protectedBox.state == .on,
+                                fixesFormat: fixing)
     }
 
     // Fills the field menu: the everyday fields, and the protected ones when asked for.
+    // A format fix offers only the date and the time.
     private func showFields(keepingChoice field: String?) {
-        shownFields = BulkReplace.fields + (protectedBox.state == .on ? BulkReplace.protectedFields : [])
+        if formatBox.state == .on {
+            shownFields = BulkReplace.formatFieldChoices
+        } else {
+            shownFields = BulkReplace.fields + (protectedBox.state == .on ? BulkReplace.protectedFields : [])
+        }
         fieldMenu.removeAllItems()
         fieldMenu.addItems(withTitles: shownFields.map(\.label))
         if let field, let index = shownFields.firstIndex(where: { $0.adif == field }) {
@@ -184,6 +212,7 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         previewedRule = nil
         previewedChanges = []
         changes = []
+        checked = []
         replaceButton.isEnabled = false
         table.reloadData()
     }
@@ -192,6 +221,20 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
     private func previewIsOutOfDate(_ message: String) {
         clearPreview()
         summary.stringValue = message
+    }
+
+    // Ticking the format fix hides the find and replace rows, and forces the
+    // protected fields on (the date and time are among them).
+    @objc private func formatChanged(_ sender: Any?) {
+        let fixing = formatBox.state == .on
+        for row in textRows { row.isHidden = fixing }
+        if fixing { protectedBox.state = .on }
+        protectedBox.isEnabled = !fixing
+        protectedWarning.isHidden = protectedBox.state != .on
+        let keep = shownFields.indices.contains(fieldMenu.indexOfSelectedItem)
+            ? shownFields[fieldMenu.indexOfSelectedItem].adif : nil
+        showFields(keepingChoice: keep)
+        previewIsOutOfDate("The choices changed. Choose Preview again to see the changes.")
     }
 
     @objc private func choiceChanged(_ sender: Any?) {
@@ -212,11 +255,18 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
         changes = BulkReplace.changes(in: contacts, rule: rule)
         previewedRule = rule
         previewedChanges = changes
+        checked = Set(changes.map(\.contact))
         table.reloadData()
         replaceButton.isEnabled = !changes.isEmpty
         var message = changes.isEmpty
             ? "No contact would change. Nothing was changed."
-            : "\(changes.count) \(changes.count == 1 ? "change" : "changes") listed. Nothing is changed until you choose Replace. The log is backed up first, and Undo takes the change back."
+            : "\(changes.count) \(changes.count == 1 ? "change" : "changes") listed, all checked. Uncheck any to leave it as it is. Nothing is changed until you choose Replace. The log is backed up first, and Undo takes the change back."
+        if rule.fixesFormat {
+            let left = BulkReplace.unfixableCount(in: contacts, field: rule.field)
+            if left > 0 {
+                message += " \(left) \(left == 1 ? "value" : "values") can't be fixed here, because the reading is unclear, such as 11/12/2026 (day or month first?). Check \(left == 1 ? "it" : "them") in Edit Contact."
+            }
+        }
         if rule.isProtected, let warning = BulkReplace.warning(for: rule.field) {
             message += " " + warning
         }
@@ -233,10 +283,9 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
             previewIsOutOfDate("The contacts or the text changed since the preview. Choose Preview again before you replace.")
             return
         }
-        let listed = Set(previewedChanges.map(\.contact))
-        let chosen = contacts.filter { listed.contains($0.id) }
+        let chosen = contacts.filter { checked.contains($0.id) }
         guard !chosen.isEmpty else {
-            previewIsOutOfDate("Nothing is listed, so nothing was changed.")
+            summary.stringValue = "Nothing is checked, so nothing was changed."
             return
         }
         // A field that affects awards and uploads: ask again, in a dialog of its own.
@@ -260,6 +309,16 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
             : "Replaced in \(count) \(count == 1 ? "contact" : "contacts"). Edit > Undo takes it back."
     }
 
+    // A check box: this contact's change is made, or left out.
+    @objc private func toggle(_ sender: NSButton) {
+        guard changes.indices.contains(sender.tag) else { return }
+        let id = changes[sender.tag].contact
+        if sender.state == .on { checked.insert(id) } else { checked.remove(id) }
+        replaceButton.isEnabled = !checked.isEmpty
+        let count = checked.count
+        summary.stringValue = "\(count) of \(changes.count) \(changes.count == 1 ? "change" : "changes") checked. Choose Replace to make them."
+    }
+
     // Typing changes the text, so the preview is out of date.
     func controlTextDidChange(_ obj: Notification) {
         guard previewedRule != nil, previewedRule != rule() else { return }
@@ -271,6 +330,13 @@ final class ReplaceWindow: NSWindowController, NSTableViewDataSource, NSTableVie
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         guard changes.indices.contains(row), let column = tableColumn else { return nil }
         let change = changes[row]
+        if column.identifier.rawValue == "apply" {
+            let box = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggle(_:)))
+            box.tag = row
+            box.state = checked.contains(change.contact) ? .on : .off
+            box.setAccessibilityLabel("Apply to \(change.call), \(change.when)")
+            return box
+        }
         let text: String
         switch column.identifier.rawValue {
         case "contact": text = "\(change.call), \(change.when)"

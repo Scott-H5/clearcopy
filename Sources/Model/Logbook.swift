@@ -165,6 +165,21 @@ final class Logbook {
         changed(removing)
     }
 
+    // Replaces every contact with `restored` (File > Restore from Backup),
+    // all or none, and returns the contacts it replaced, for Undo.
+    @discardableResult
+    func replaceAll(with restored: [QSO]) throws -> [QSO] {
+        let old = contacts
+        try database.replaceAll(restored)
+        contacts = restored
+        sortByTime()
+        changed(Set(old.map(\.id)).union(restored.map(\.id)))
+        return old
+    }
+
+    // The Backups folder beside this log (LogBackups.swift reads it).
+    var backupsFolder: URL { database.backupsFolder }
+
     // Makes a backup now (before an import, for example), if there's
     // anything to back up. Returns the new file, or nil for an empty log.
     @discardableResult
@@ -175,8 +190,10 @@ final class Logbook {
     // The newest backup beside the log (the one made at launch), or nil.
     var newestBackup: URL? { database.newestBackup }
 
+    // The stored date and time text, not the moment: a contact whose date or
+    // time can't be read has no moment, so two of them must not look the same.
     private static func matchKey(_ qso: QSO) -> String {
-        "\(qso.call)|\(Int(qso.timeOn.timeIntervalSince1970))"
+        "\(qso.call)|\(qso.adifDate)\(qso.adifTime)"
     }
 
     // Sorts by time; contacts at the same moment keep their order.

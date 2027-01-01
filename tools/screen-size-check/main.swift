@@ -67,8 +67,10 @@ MainActor.assumeIsolated {
   check(welcome.height + titleBar <= screenHeight && welcome.width <= screenWidth,
         "Welcome fits (\(Int(welcome.width)) by \(Int(welcome.height)))")
 
-  fits("Check Log for LoTW and POTA", LogCheckWindow(problems: [], contactsChecked: 0).window)
-  fits("Replace in Log", ReplaceWindow(allContacts: { [] }, apply: { _, _ in 0 }).window)
+  fits("Check Log for LoTW and POTA", LogCheckWindow(problems: [], contactsChecked: 0, edit: { _ in }).window)
+  fits("Change Many Contacts", ReplaceWindow(allContacts: { [] }, apply: { _, _ in 0 }).window)
+  fits("Audit Log from File", LogAuditWindow(allContacts: { [] }, apply: { _ in (0, 0) }).window)
+  fits("Manage Backups", BackupsWindow(folder: URL(fileURLWithPath: NSTemporaryDirectory()), restore: { _ in }, status: { _ in }).window)
   fits("Statistics", StatisticsWindowController(logbook: book).window)
   fits("Spots", SpotsWindowController(logbook: book).window)
   fits("Activity", ActivityWindowController().window)

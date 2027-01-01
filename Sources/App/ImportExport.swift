@@ -77,7 +77,8 @@ extension AppDelegate {
             details.append("These fields aren't in Clearcopy yet, so they weren't imported: "
                 + Self.shortList(result.leftOut, separator: ", ") + ".")
         }
-        details.append("The file you imported wasn't changed. Edit > Undo takes this import back out.")
+        details.append("The file you imported wasn't changed. Edit > Undo takes this import back out. "
+            + "The log was backed up before the import too: File > Restore from Backup brings back that copy.")
         showMessage("Import finished.", details: details.joined(separator: "\n\n"))
     }
 
@@ -125,7 +126,17 @@ extension AppDelegate {
             guard let self, response == .OK, let url = panel.url else { return }
             let format = options.format
             let includeNotes = options.includeNotes
-            let contacts = logbook.contacts
+            // A contact whose date or time can't be read is left out: an export
+            // must hold only values other programs can read. It stays in the log,
+            // and once corrected it is exported like any other (QSO.unreadable).
+            let everyContact = logbook.contacts
+            let contacts = everyContact.filter(\.isReadable)
+            let leftOut = everyContact.count - contacts.count
+            guard !contacts.isEmpty else {
+                self.showMessage("Nothing was exported.", details: "None of the contacts has a date and time that can be read. "
+                    + "Check Log for LoTW and POTA lists them.")
+                return
+            }
             do {
                 let data: Data
                 if format == .cabrillo {
@@ -154,9 +165,15 @@ extension AppDelegate {
                 return
             }
             let count = contacts.count == 1 ? "1 contact" : "\(contacts.count) contacts"
-            self.showMessage("Export finished.", details: "\(count) saved as \(url.lastPathComponent), "
+            var details = "\(count) saved as \(url.lastPathComponent), "
                 + "in \(url.deletingLastPathComponent().lastPathComponent). "
-                + (includeNotes ? "Notes were included." : "Notes were left out."))
+                + (includeNotes ? "Notes were included." : "Notes were left out.")
+            if leftOut > 0 {
+                details += " \(leftOut) \(leftOut == 1 ? "contact was" : "contacts were") left out, because "
+                    + (leftOut == 1 ? "its date or time" : "their dates or times") + " can't be read. "
+                    + "They're still in the log: correct them, and they'll export next time."
+            }
+            self.showMessage("Export finished.", details: details)
         }
     }
 

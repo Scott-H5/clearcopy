@@ -249,7 +249,9 @@ final class EditContactViewController: NSViewController, NSTextFieldDelegate, NS
 
         // The date and time. If you didn't change them, the original moment
         // is kept exactly, seconds included (the fields show only minutes).
-        var timeOn = original.timeOn
+        // Only changed when the text is changed: a contact whose stored date or
+        // time isn't readable keeps that text exactly, unless you type a new one.
+        var timeOn: Date?
         if dateField.stringValue != original.utcDateText || timeField.stringValue != original.utcTimeText {
             let date = dateField.stringValue.filter(\.isNumber)
             let time = timeField.stringValue.filter(\.isNumber)
@@ -274,7 +276,7 @@ final class EditContactViewController: NSViewController, NSTextFieldDelegate, NS
 
         var updated = original
         updated.call = call
-        updated.timeOn = timeOn
+        if let timeOn { updated.timeOn = timeOn }
         for (adif, field) in lineFields {
             updated[adif] = field.stringValue
         }
